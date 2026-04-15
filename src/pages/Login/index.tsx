@@ -19,8 +19,10 @@ export default function Login() {
         body: JSON.stringify({ account, password }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Login failed');
-      localStorage.setItem('afun_token', data.token ?? data.data?.token);
+      if (data.code !== 200) throw new Error(data.message || 'Login failed');
+      const token = data.data?.accessToken ?? data.data?.token ?? data.token;
+      if (!token) throw new Error('No token received');
+      localStorage.setItem('afun_token', token);
       nav('/');
     } catch (err: any) {
       setError(err.message);

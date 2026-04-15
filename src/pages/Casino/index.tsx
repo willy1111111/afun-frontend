@@ -7,7 +7,7 @@ interface Platform { platformNo: string; platformName: string }
 const TABS = ['All', 'Slots', 'Live Casino', 'Table Games', 'Fishing', 'Lottery'];
 
 export default function Casino() {
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState('');
   const [platforms, setPlatforms] = useState<Platform[]>([]);
   const [platNo, setPlatNo] = useState('');
   const [games, setGames] = useState<Game[]>([]);
@@ -23,8 +23,10 @@ export default function Casino() {
     const r = await api.post<Game[]>('/game/wap/home/p/queryIndexGameList', {
       typeNo: tab || undefined, platformNo: platNo || undefined,
     });
-    setGames(r.data ?? []); setLoading(false);
-  }, [tab, platNo]);
+    let list = r.data ?? [];
+    if (search) list = list.filter((g: Game) => g.gameName?.toLowerCase().includes(search.toLowerCase()));
+    setGames(list); setLoading(false);
+  }, [tab, platNo, search]);
 
   useEffect(() => { fetchGames(); }, [fetchGames]);
 
