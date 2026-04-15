@@ -1,0 +1,39 @@
+.casino-page { padding: 16px; }
+.casino-search {
+  display: flex; align-items: center; gap: 10px; background: #242626;
+  border-radius: 12px; height: 44px; padding: 0 14px; margin-bottom: 16px;
+  input { flex: 1; background: none; border: none; outline: none; color: #fff; font-size: 14px;
+    &::placeholder { color: #6b7280; } }
+}
+.casino-tabs {
+  display: flex; gap: 20px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 6px;
+  scrollbar-width: none; &::-webkit-scrollbar { display: none; }
+  .tab { font-size: 14px; font-weight: 600; color: #adb7ba; white-space: nowrap;
+    cursor: pointer; padding-bottom: 6px; position: relative; transition: color .2s;
+    &.active { color: #2dee88;
+      &::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+        height: 3px; background: #2dee88; border-radius: 2px; } } }
+}
+.casino-vendors {
+  display: flex; gap: 8px; overflow-x: auto; margin-bottom: 18px;
+  scrollbar-width: none; &::-webkit-scrollbar { display: none; }
+  .chip { padding: 7px 14px; background: #242626; border-radius: 20px; font-size: 12px;
+    font-weight: 600; color: #fff; white-space: nowrap; cursor: pointer; transition: all .2s;
+    &.active { background: linear-gradient(135deg, #2dee88, #96e974); color: #111412; } }
+}
+.casino-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.game-card {
+  background: #242626; border-radius: 12px; overflow: hidden; position: relative;
+  aspect-ratio: 1; cursor: pointer; transition: transform .2s, box-shadow .2s;
+  &:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(45,238,136,.15); }
+  &:hover .game-overlay { opacity: 1; }
+  img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .vendor-badge { position: absolute; top: 6px; left: 6px; padding: 3px 7px; border-radius: 10px;
+    background: rgba(36,38,38,.85); font-size: 9px; font-weight: 600; color: #fff; }
+  .game-overlay { position: absolute; inset: 0; display: flex; align-items: flex-end;
+    background: linear-gradient(to top, rgba(17,20,18,.92), transparent 60%);
+    padding: 10px; opacity: 0; transition: opacity .25s;
+    span { font-size: 12px; font-weight: 700; } }
+}
+.casino-loading { text-align: center; padding: 48px 0; color: #2dee88; font-size: 14px; }
+.casino-empty { grid-column: 1/-1; text-align: center; padding: 48px 0; color: #6b7280; font-size: 14px; }

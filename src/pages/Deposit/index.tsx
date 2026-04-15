@@ -1,0 +1,66 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import api from '../../apis/services';
+import './Deposit.scss';
+
+const METHODS = [
+  { key: 'gcash', icon: '💳', label: 'GCash' },
+  { key: 'maya', icon: '💚', label: 'Maya' },
+  { key: 'bank', icon: '🏦', label: 'Bank' },
+  { key: 'coins', icon: '🪙', label: 'Coins.ph' },
+];
+const AMOUNTS = [100, 300, 500, 1000, 3000, 5000];
+
+export default function Deposit() {
+  const nav = useNavigate();
+  const [balance, setBalance] = useState(0);
+  const [method, setMethod] = useState('gcash');
+  const [amount, setAmount] = useState(100);
+  const [custom, setCustom] = useState('');
+
+  useEffect(() => { api.get('/member/myInfo').then(r => setBalance(r.data?.balance ?? 0)).catch(() => {}); }, []);
+
+  const active = custom ? Number(custom) : amount;
+  const valid = active >= 50 && active <= 500000;
+
+  return (
+    <div className="deposit">
+      <div className="deposit__header">
+        <span className="deposit__back" onClick={() => nav(-1)}>&larr;</span>
+        <span>Deposit / Mag-deposito</span>
+      </div>
+      <div className="deposit__balance">
+        <span className="deposit__balance-label">Current Balance / Kasalukuyang Balanse</span>
+        <span className="deposit__balance-amount">&#8369;{Number(balance).toLocaleString('en', { minimumFractionDigits: 2 })}</span>
+      </div>
+      <h4 className="deposit__section">Payment Method / Paraan ng Pagbabayad</h4>
+      <div className="deposit__methods">
+        {METHODS.map(m => (
+          <div key={m.key} className={`deposit__method${method === m.key ? ' active' : ''}`} onClick={() => setMethod(m.key)}>
+            <span className="deposit__method-icon">{m.icon}</span><span>{m.label}</span>
+          </div>
+        ))}
+      </div>
+      <h4 className="deposit__section">Quick Amount / Mabilis na Halaga</h4>
+      <div className="deposit__amounts">
+        {AMOUNTS.map(a => (
+          <button key={a} className={`deposit__amt${!custom && amount === a ? ' active' : ''}`}
+            onClick={() => { setAmount(a); setCustom(''); }}>&#8369;{a.toLocaleString()}</button>
+        ))}
+      </div>
+      <h4 className="deposit__section">Enter Amount / Ilagay ang Halaga</h4>
+      <div className="deposit__input-wrap">
+        <span className="deposit__peso">&#8369;</span>
+        <input className="deposit__input" type="number" placeholder="0.00"
+          value={custom} onChange={e => setCustom(e.target.value)} />
+      </div>
+      <span className="deposit__hint">Min: &#8369;50 / Max: &#8369;500,000</span>
+      <button className="deposit__submit" disabled={!valid}>Deposit Now</button>
+      <div className="deposit__info">
+        <div><span className="deposit__info-icon">&#9889;</span><b>Instant Credit</b> - Funds available immediately</div>
+        <div><span className="deposit__info-icon">&#128176;</span><b>Minimum Deposit:</b> &#8369;50</div>
+        <div><span className="deposit__info-icon">&#128179;</span><b>Zero Fees</b> - No processing charges</div>
+      </div>
+    </div>
+  );
+}

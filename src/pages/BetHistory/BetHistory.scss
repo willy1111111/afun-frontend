@@ -1,0 +1,26 @@
+.bh { max-width: 430px; margin: 0 auto; padding: 0 0 24px; min-height: 100vh; background: #111412; }
+.bh-hdr { display: flex; align-items: center; gap: 12px; padding: 16px; font-size: 17px; font-weight: 600; }
+.bh-back { background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; padding: 0; }
+.bh-tabs { display: flex; gap: 0; border-bottom: 1px solid #2a2d2a; padding: 0 16px;
+  .bh-tab { flex: none; background: none; border: none; color: #9ca3af; font-size: 14px; padding: 10px 16px; cursor: pointer;
+    &.active { color: #fff; border-bottom: 2px solid #2dee88; } } }
+.bh-ranges { display: flex; gap: 8px; padding: 12px 16px;
+  .bh-range { padding: 6px 14px; border-radius: 20px; border: 1px solid #3a3d3a; background: transparent; color: #9ca3af; font-size: 12px; cursor: pointer;
+    &.active { background: #2dee88; color: #111412; border-color: #2dee88; font-weight: 600; } } }
+.bh-summary { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; padding: 0 16px 12px; text-align: center;
+  > div { background: #242626; border-radius: 10px; padding: 12px 8px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; font-weight: 700; }
+  &__lbl { font-size: 11px; color: #9ca3af; font-weight: 400; } .win { color: #2dee88; } .lose { color: #fc0048; } }
+.bh-list { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+.bh-item { display: flex; justify-content: space-between; background: #242626; border-radius: 12px; padding: 14px 16px;
+  &__left { display: flex; flex-direction: column; gap: 3px; }
+  &__game { font-size: 15px; font-weight: 600; }
+  &__vendor { font-size: 12px; color: #9ca3af; }
+  &__time { font-size: 11px; color: #6b7280; }
+  &__right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+  &__bet { font-size: 13px; color: #9ca3af; }
+  &__pnl { font-size: 16px; font-weight: 700; &.win { color: #2dee88; } &.lose { color: #fc0048; } }
+  &__status { font-size: 11px; padding: 2px 10px; border-radius: 10px; font-weight: 600;
+    &.win { background: rgba(45,238,136,.15); color: #2dee88; } &.lose { background: rgba(252,0,72,.15); color: #fc0048; }
+    &.pending { background: rgba(251,191,36,.15); color: #fbbf24; } } }
+.bh-empty { text-align: center; color: #6b7280; padding: 60px 16px; font-size: 14px; }
+.bh-footer { display: flex; justify-content: space-between; padding: 16px; color: #9ca3af; font-size: 13px; border-top: 1px solid #2a2d2a; margin-top: 12px; }
