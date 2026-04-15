@@ -1,0 +1,20 @@
+.ps {
+  padding: 40px 16px; max-width: 480px; margin: 0 auto; text-align: center; color: #fff;
+  &__icon { width: 80px; height: 80px; margin: 0 auto 20px; border-radius: 50%; font-size: 40px; line-height: 80px;
+    background: radial-gradient(circle, #2dee88 60%, #1a3a2a); color: #111412; font-weight: 900; }
+  &__title { font-size: 22px; font-weight: 800; margin: 0 0 4px; }
+  &__sub { font-size: 14px; color: #9ca3af; margin: 0 0 16px; }
+  &__amount { font-size: 36px; font-weight: 800; color: #2dee88; margin: 0 0 28px; }
+  &__details { background: #1a1c1c; border-radius: 14px; padding: 4px 20px; text-align: left; margin-bottom: 28px; }
+  &__row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0;
+    & + & { border-top: 1px solid #2a2c2c; } }
+  &__label { font-size: 13px; color: #9ca3af; small { font-size: 11px; color: #666; } }
+  &__val { font-size: 13px; font-weight: 600; color: #fff; }
+  &__badge { font-size: 12px; font-weight: 600; color: #2dee88; background: rgba(45,238,136,.12);
+    padding: 5px 12px; border-radius: 20px; display: inline-flex; align-items: center; gap: 5px;
+    &::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #2dee88; } }
+  &__btn { width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700;
+    color: #111412; cursor: pointer; background: linear-gradient(135deg, #2dee88, #96e974); margin-bottom: 12px; }
+  &__link { width: 100%; padding: 14px; border: 2px solid #2dee88; border-radius: 12px; font-size: 14px;
+    font-weight: 600; color: #2dee88; background: transparent; cursor: pointer; }
+}

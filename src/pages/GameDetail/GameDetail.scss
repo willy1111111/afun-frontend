@@ -1,0 +1,53 @@
+.game-detail { padding-bottom: 32px; }
+.gd-loading { text-align: center; padding: 80px 0; color: var(--color-primary); font-size: 14px; }
+
+.gd-banner {
+  position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; border-radius: 0 0 16px 16px;
+  img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  &__overlay { position: absolute; inset: 0; background: linear-gradient(to top, var(--color-bg-primary) 5%, transparent 60%); }
+}
+
+.gd-body { padding: 0 16px; margin-top: -20px; position: relative; z-index: 1; }
+.gd-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.gd-vendor { font-size: 13px; color: var(--color-text-secondary); display: block; margin-bottom: 16px; }
+
+.gd-rtp {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 20px;
+  &__label { font-size: 11px; font-weight: 600; color: var(--color-text-secondary); text-transform: uppercase; }
+  &__value { font-size: 14px; font-weight: 700; color: var(--color-primary); }
+  &__bar { flex: 1; height: 4px; background: var(--color-bg-card); border-radius: 2px;
+    div { height: 100%; background: var(--color-gradient); border-radius: 2px; transition: width .4s; } }
+}
+
+.gd-actions {
+  display: flex; gap: 12px; margin-bottom: 24px;
+  .btn-play { flex: 1; height: 48px; border: none; border-radius: 12px; background: var(--color-gradient);
+    color: #000; font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity .2s;
+    &:hover { opacity: .9; } }
+  .btn-demo { flex: 1; height: 48px; border: 1.5px solid var(--color-primary); border-radius: 12px;
+    background: transparent; color: var(--color-primary); font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: background .2s;
+    &:hover { background: rgba(45, 238, 136, .08); } }
+}
+
+.gd-info {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px;
+  &__item { background: var(--color-bg-card); border-radius: 12px; padding: 14px; }
+  &__k { display: block; font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase; margin-bottom: 4px; }
+  &__v { font-size: 14px; font-weight: 600; }
+}
+
+.gd-section { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+
+.gd-similar {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+}
+.gd-card {
+  background: var(--color-bg-card); border-radius: 12px; overflow: hidden; cursor: pointer;
+  transition: transform .2s;
+  &:hover { transform: translateY(-3px); }
+  img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+  &__name { display: block; padding: 8px 8px 2px; font-size: 12px; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  &__rtp { display: block; padding: 0 8px 8px; font-size: 11px; color: var(--color-primary); }
+}

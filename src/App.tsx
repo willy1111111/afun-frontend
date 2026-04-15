@@ -28,6 +28,18 @@ const Sports = lazy(() => import('./pages/Sports'));
 const Lottery = lazy(() => import('./pages/Lottery'));
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+// Phase 5
+const AccountManagement = lazy(() => import('./pages/AccountManagement'));
+const KYC = lazy(() => import('./pages/KYC'));
+const SearchGames = lazy(() => import('./pages/SearchGames'));
+const DepositError = lazy(() => import('./pages/DepositError'));
+const PaymentSuccess = lazy(() => import('./pages/PaymentSuccess'));
+const GameDetail = lazy(() => import('./pages/GameDetail'));
+const MatchDetail = lazy(() => import('./pages/MatchDetail'));
+const BettingUpdates = lazy(() => import('./pages/BettingUpdates'));
+const SlotVisual = lazy(() => import('./pages/SlotVisual'));
+const ResponsibleGaming = lazy(() => import('./pages/ResponsibleGaming'));
+const Terms = lazy(() => import('./pages/Terms'));
 
 const Loading = () => <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', color: '#2dee88' }}>Loading...</div>;
 
@@ -57,6 +69,17 @@ export default function App() {
           <Route path="/help" element={<Help />} />
           <Route path="/support" element={<Support />} />
           <Route path="/notifications" element={<Notifications />} />
+          <Route path="/account" element={<AccountManagement />} />
+          <Route path="/kyc" element={<KYC />} />
+          <Route path="/search" element={<SearchGames />} />
+          <Route path="/deposit/error" element={<DepositError />} />
+          <Route path="/payment/success" element={<PaymentSuccess />} />
+          <Route path="/game/:id" element={<GameDetail />} />
+          <Route path="/match/:id" element={<MatchDetail />} />
+          <Route path="/betting-updates" element={<BettingUpdates />} />
+          <Route path="/slots" element={<SlotVisual />} />
+          <Route path="/responsible-gaming" element={<ResponsibleGaming />} />
+          <Route path="/terms" element={<Terms />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

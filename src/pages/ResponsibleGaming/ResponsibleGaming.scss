@@ -1,0 +1,30 @@
+.rg-page { background: #111412; color: #fff; min-height: 100vh; padding: 16px; max-width: 430px; margin: 0 auto; }
+.rg-hdr { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+.rg-back { font-size: 22px; cursor: pointer; line-height: 1; }
+.rg-card {
+  background: #242626; border-radius: 12px; padding: 16px; margin-bottom: 12px;
+  h3 { font-size: 15px; margin: 0 0 12px; color: #2dee88; }
+}
+.rg-q {
+  margin-bottom: 10px; font-size: 13px; color: #ccc;
+  &__btns { display: flex; gap: 8px; margin-top: 6px;
+    button { flex: 1; padding: 7px; border-radius: 8px; border: 1px solid #444; background: transparent; color: #ccc; cursor: pointer; font-size: 12px;
+      &.active { background: #2dee88; color: #111412; border-color: #2dee88; font-weight: 700; }
+    }
+  }
+}
+.rg-result { font-size: 13px; color: #2dee88; margin: 8px 0 0; font-weight: 600; }
+.rg-limit {
+  display: flex; gap: 8px;
+  input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #111412; color: #fff; font-size: 13px; &::placeholder { color: #666; } }
+}
+.rg-btn { padding: 10px 20px; border-radius: 8px; border: none; background: #2dee88; color: #111412; font-weight: 700; cursor: pointer; font-size: 13px; }
+.rg-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; font-size: 14px; &:not(:last-child) { border-bottom: 1px solid #333; } }
+.rg-toggle {
+  width: 44px; height: 24px; border-radius: 12px; background: #3a3d3a; position: relative; cursor: pointer; transition: background .2s; flex-shrink: 0;
+  &.on { background: #2dee88; }
+  &__dot { width: 20px; height: 20px; border-radius: 50%; background: #fff; position: absolute; top: 2px; left: 2px; transition: transform .2s; }
+  &.on .rg-toggle__dot { transform: translateX(20px); }
+}
+.rg-help { font-size: 13px; color: #ccc; margin: 6px 0; a { color: #2dee88; text-decoration: none; } }
+.rg-compliance { font-size: 11px; color: #666; text-align: center; margin-top: 16px; line-height: 1.5; }

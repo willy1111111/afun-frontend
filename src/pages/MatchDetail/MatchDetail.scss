@@ -1,0 +1,39 @@
+.md-page { padding: 16px; max-width: 600px; margin: 0 auto; }
+.md-header { background: linear-gradient(135deg, #1a2e1f, #242626); border-radius: 14px; padding: 20px; text-align: center; margin-bottom: 16px; }
+.md-league { font-size: 11px; color: #6b7280; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+.md-score-row { display: flex; align-items: center; justify-content: center; gap: 20px; margin: 14px 0 8px; }
+.md-team { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #fff; }
+.md-badge { width: 44px; height: 44px; border-radius: 50%;
+  &.home { background: linear-gradient(135deg, #ef4444, #dc2626); }
+  &.away { background: linear-gradient(135deg, #3b82f6, #2563eb); } }
+.md-score { font-size: 36px; font-weight: 800; color: #2dee88; }
+.md-time { font-size: 12px; color: #9ca3af; }
+.md-live { background: #ef4444; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-right: 6px; animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+
+.md-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+.md-tab { flex: 1; text-align: center; padding: 8px; background: #242626; border-radius: 8px; font-size: 12px; font-weight: 600; color: #6b7280; cursor: pointer; transition: all .2s;
+  &.active { background: rgba(45,238,136,.12); color: #2dee88; } }
+
+.md-odds { display: flex; gap: 8px; margin-bottom: 16px; }
+.md-odd { flex: 1; background: #242626; border: 1px solid transparent; border-radius: 10px; padding: 12px 8px; text-align: center; cursor: pointer; transition: all .2s;
+  span { display: block; font-size: 11px; color: #9ca3af; }
+  b { display: block; font-size: 17px; color: #2dee88; margin-top: 4px; }
+  &:hover { border-color: rgba(45,238,136,.3); }
+  &.sel { border-color: #2dee88; background: rgba(45,238,136,.08); } }
+
+.md-slip { background: #242626; border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+.md-slip-head { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 10px; }
+.md-slip-x { color: #6b7280; cursor: pointer; font-size: 16px; }
+.md-slip-row { display: flex; justify-content: space-between; font-size: 13px; color: #adb7ba; margin-bottom: 12px;
+  b { color: #2dee88; } }
+.md-place { width: 100%; padding: 12px; border: none; border-radius: 10px; background: linear-gradient(135deg, #2dee88, #96e974); color: #111412; font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity .2s;
+  &:hover { opacity: .85; } }
+
+.md-stat-title { font-size: 14px; font-weight: 700; color: #fff; margin: 8px 0 12px; }
+.md-stat { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.md-sv { width: 24px; font-size: 12px; font-weight: 700; color: #fff; text-align: center; }
+.md-bar-wrap { flex: 1; height: 20px; background: #1a1c1c; border-radius: 6px; position: relative; overflow: hidden; }
+.md-bar { height: 100%; border-radius: 6px;
+  &.home { background: linear-gradient(90deg, #2dee88, rgba(45,238,136,.3)); } }
+.md-sl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: #adb7ba; }

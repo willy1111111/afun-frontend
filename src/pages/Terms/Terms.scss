@@ -1,0 +1,24 @@
+.terms-page {
+  background: #111412; color: #fff; min-height: 100vh; padding: 20px 16px;
+  h1 { text-align: center; font-size: 20px; margin: 0 0 4px; }
+}
+.terms-updated { text-align: center; color: #888; font-size: 12px; margin: 0 0 16px; }
+.terms-toc {
+  background: #242626; border-radius: 12px; padding: 14px; margin-bottom: 20px;
+  display: flex; flex-direction: column; gap: 8px;
+  a {
+    color: #2dee88; text-decoration: none; font-size: 13px; padding: 6px 0;
+    border-bottom: 1px solid #333; transition: .2s;
+    &:last-child { border-bottom: none; }
+    &:hover { color: #fff; }
+  }
+}
+.terms-content {
+  display: flex; flex-direction: column; gap: 12px; overflow-y: auto; padding-bottom: 40px;
+  section {
+    background: #242626; border-radius: 12px; padding: 16px;
+    scroll-margin-top: 20px;
+    h2 { font-size: 15px; color: #2dee88; margin: 0 0 8px; }
+    p { font-size: 13px; color: #ccc; line-height: 1.6; margin: 0; }
+  }
+}
