@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import api from '../../apis/services';
+import { SkeletonGrid } from '../../components/Skeleton';
 import './Casino.scss';
 
 interface Game { id: string; name: string; logo: string; platformName: string }
@@ -57,7 +58,7 @@ export default function Casino() {
             onClick={() => setPlatNo(p.platformNo)}>{p.platformName}</span>
         ))}
       </div>
-      {loading ? <div className="casino-loading">Loading...</div> : (
+      {loading ? <SkeletonGrid count={9} /> : (
         <div className="casino-grid">
           {filtered.map(g => (
             <div key={g.id} className="game-card" onClick={() => launch(g.id)}>

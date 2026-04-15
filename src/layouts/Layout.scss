@@ -19,6 +19,22 @@
   border-bottom: 1px solid #2a2e2b;
 
   &__logo { cursor: pointer; }
+
+  &__search {
+    background: none;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s;
+
+    &:hover {
+      color: #2dee88;
+    }
+  }
 }
 
 .afun-content {
@@ -26,6 +42,15 @@
   padding-top: var(--header-height);
   padding-bottom: var(--bottom-nav-height);
   min-height: 100vh;
+}
+
+.afun-footer {
+  background: #0d0f0e;
+  color: #4b5563;
+  font-size: 10px;
+  text-align: center;
+  padding: 12px;
+  padding-bottom: calc(12px + var(--bottom-nav-height));
 }
 
 .afun-bottom-nav {

@@ -1,13 +1,14 @@
 import React from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { HomeIcon, CasinoIcon, SportsIcon, PromoIcon, AccountIcon } from '../components/Icons';
 import './Layout.scss';
 
 const NAV_ITEMS = [
-  { path: '/', icon: '🏠', label: 'Home' },
-  { path: '/casino', icon: '🎰', label: 'Casino' },
-  { path: '/sports', icon: '⚽', label: 'Sports' },
-  { path: '/promo', icon: '🎁', label: 'Promo' },
-  { path: '/profile', icon: '👤', label: 'Account' },
+  { path: '/', icon: HomeIcon, label: 'Home' },
+  { path: '/casino', icon: CasinoIcon, label: 'Casino' },
+  { path: '/sports', icon: SportsIcon, label: 'Sports' },
+  { path: '/promo', icon: PromoIcon, label: 'Promo' },
+  { path: '/profile', icon: AccountIcon, label: 'Account' },
 ];
 
 export default function Layout() {
@@ -20,8 +21,14 @@ export default function Layout() {
       {/* Header */}
       <header className="afun-header">
         <div className="afun-header__logo" onClick={() => nav('/')}>
-          <span className="gradient-text" style={{ fontSize: 20, fontWeight: 800 }}>AFUN</span>
+          <img src="/logo.svg" alt="WJ AFUN" height="32" />
         </div>
+        <button className="afun-header__search" onClick={() => nav('/search')} aria-label="Search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </button>
         <div className="afun-header__actions">
           {token ? (
             <button className="btn-primary" style={{ padding: '8px 16px', fontSize: 12 }} onClick={() => nav('/profile')}>My Account</button>
@@ -39,6 +46,12 @@ export default function Layout() {
         <Outlet />
       </main>
 
+      {/* PAGCOR Compliance Footer */}
+      <footer className="afun-footer">
+        <div>Licensed by PAGCOR | 21+ Only | Play Responsibly</div>
+        <div>&copy; 2026 AFUN. All rights reserved.</div>
+      </footer>
+
       {/* Bottom Navigation */}
       <nav className="afun-bottom-nav">
         {NAV_ITEMS.map((item) => (
@@ -47,7 +60,7 @@ export default function Layout() {
             className={`afun-bottom-nav__item ${loc.pathname === item.path ? 'active' : ''}`}
             onClick={() => nav(item.path)}
           >
-            <span className="afun-bottom-nav__icon">{item.icon}</span>
+            <span className="afun-bottom-nav__icon">{item.icon()}</span>
             <span className="afun-bottom-nav__label">{item.label}</span>
           </div>
         ))}

@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../apis/services';
+import { GCashIcon, MayaIcon, BankIcon, CoinIcon, ZapIcon, MoneyBagIcon, ReceiptIcon } from '../../components/Icons';
 import './Deposit.scss';
 
 const METHODS = [
-  { key: 'gcash', icon: '💳', label: 'GCash' },
-  { key: 'maya', icon: '💚', label: 'Maya' },
-  { key: 'bank', icon: '🏦', label: 'Bank' },
-  { key: 'coins', icon: '🪙', label: 'Coins.ph' },
+  { key: 'gcash', icon: GCashIcon, label: 'GCash' },
+  { key: 'maya', icon: MayaIcon, label: 'Maya' },
+  { key: 'bank', icon: BankIcon, label: 'Bank' },
+  { key: 'coins', icon: CoinIcon, label: 'Coins.ph' },
 ];
 const AMOUNTS = [100, 300, 500, 1000, 3000, 5000];
 
@@ -37,7 +38,7 @@ export default function Deposit() {
       <div className="deposit__methods">
         {METHODS.map(m => (
           <div key={m.key} className={`deposit__method${method === m.key ? ' active' : ''}`} onClick={() => setMethod(m.key)}>
-            <span className="deposit__method-icon">{m.icon}</span><span>{m.label}</span>
+            <span className="deposit__method-icon">{m.icon()}</span><span>{m.label}</span>
           </div>
         ))}
       </div>
@@ -57,9 +58,9 @@ export default function Deposit() {
       <span className="deposit__hint">Min: &#8369;50 / Max: &#8369;500,000</span>
       <button className="deposit__submit" disabled={!valid}>Deposit Now</button>
       <div className="deposit__info">
-        <div><span className="deposit__info-icon">&#9889;</span><b>Instant Credit</b> - Funds available immediately</div>
-        <div><span className="deposit__info-icon">&#128176;</span><b>Minimum Deposit:</b> &#8369;50</div>
-        <div><span className="deposit__info-icon">&#128179;</span><b>Zero Fees</b> - No processing charges</div>
+        <div><span className="deposit__info-icon">{ZapIcon()}</span><b>Instant Credit</b> - Funds available immediately</div>
+        <div><span className="deposit__info-icon">{MoneyBagIcon()}</span><b>Minimum Deposit:</b> &#8369;50</div>
+        <div><span className="deposit__info-icon">{ReceiptIcon()}</span><b>Zero Fees</b> - No processing charges</div>
       </div>
     </div>
   );

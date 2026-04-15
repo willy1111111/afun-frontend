@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ShieldIcon } from '../../components/Icons';
 import './AccountManagement.scss';
 
 export default function AccountManagement() {
@@ -38,7 +39,7 @@ export default function AccountManagement() {
       </div>
 
       <div className="acm-info-card">
-        <div className="acm-info-card__icon">&#x1f6e1;</div>
+        <div className="acm-info-card__icon">{ShieldIcon()}</div>
         <div>
           <div className="acm-info-card__title">AES-256 Encryption</div>
           <div className="acm-info-card__sub">Your account data is protected</div>

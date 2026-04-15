@@ -1,13 +1,14 @@
 import { useState } from 'react';
+import { ShieldIcon, DollarIcon, BellIcon, CoinIcon, StarIcon } from '../../components/Icons';
 import './Notifications.scss';
 
 const tabs = ['All', 'System', 'Promo', 'Transaction'] as const;
 const notes = [
-  { id: 1, type: 'System', icon: '\u{1F6E1}', title: 'Identity Verification Required', msg: 'Complete KYC to unlock withdrawals', time: '2h ago', unread: true },
-  { id: 2, type: 'Transaction', icon: '\u{1F4B0}', title: 'Bonus Credited', msg: '\u20B1500 reload bonus added', time: '5h ago', unread: true },
-  { id: 3, type: 'Promo', icon: '\u{1F514}', title: 'New Promotion', msg: '50% Reload Bonus now available', time: 'Yesterday', unread: false },
-  { id: 4, type: 'Transaction', icon: '\u{1F4B2}', title: 'Cashback Credited', msg: '\u20B1250 weekly cashback added', time: '3d ago', unread: false },
-  { id: 5, type: 'Promo', icon: '\u2B50', title: 'VIP Level Up!', msg: 'Congratulations on reaching VIP Silver', time: '4d ago', unread: false },
+  { id: 1, type: 'System', icon: ShieldIcon, title: 'Identity Verification Required', msg: 'Complete KYC to unlock withdrawals', time: '2h ago', unread: true },
+  { id: 2, type: 'Transaction', icon: DollarIcon, title: 'Bonus Credited', msg: '\u20B1500 reload bonus added', time: '5h ago', unread: true },
+  { id: 3, type: 'Promo', icon: BellIcon, title: 'New Promotion', msg: '50% Reload Bonus now available', time: 'Yesterday', unread: false },
+  { id: 4, type: 'Transaction', icon: CoinIcon, title: 'Cashback Credited', msg: '\u20B1250 weekly cashback added', time: '3d ago', unread: false },
+  { id: 5, type: 'Promo', icon: StarIcon, title: 'VIP Level Up!', msg: 'Congratulations on reaching VIP Silver', time: '4d ago', unread: false },
 ];
 
 export default function Notifications() {
@@ -29,7 +30,7 @@ export default function Notifications() {
       <ul className="notif-list">
         {filtered.map(n => (
           <li key={n.id} className={`notif-item${n.unread ? ' unread' : ''}`}>
-            <span className="notif-icon">{n.icon}</span>
+            <span className="notif-icon">{n.icon()}</span>
             <div className="notif-body">
               <p className="notif-title">{n.title}</p>
               <p className="notif-msg">{n.msg}</p>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { TxInIcon, TxOutIcon } from '../../components/Icons';
 import './Transactions.scss';
 
 type Tx = { type: 'deposit' | 'withdraw' | 'bonus'; method: string; date: string; amount: number; status: string };
@@ -25,7 +26,7 @@ export default function Transactions() {
       {list.length === 0 ? <div className="tx-empty">No transactions found</div> : (
         <div className="tx-list">{list.map((t, i) => (
           <div key={i} className="tx-item">
-            <div className={`tx-icon ${t.type}`}>{t.amount >= 0 ? '↓' : '↑'}</div>
+            <div className={`tx-icon ${t.type}`}>{t.amount >= 0 ? TxInIcon() : TxOutIcon()}</div>
             <div className="tx-info"><div className="tx-method">{t.method}</div><div className="tx-date">{t.date}</div></div>
             <div className="tx-right">
               <div className={`tx-amount ${t.amount >= 0 ? 'pos' : 'neg'}`}>{t.amount >= 0 ? '+' : ''}&#8369;{Math.abs(t.amount).toLocaleString('en', { minimumFractionDigits: 2 })}</div>

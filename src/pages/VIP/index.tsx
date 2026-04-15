@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { CheckIcon, LockIcon, CrownIcon } from '../../components/Icons';
 import './VIP.scss';
 
 const L = [
@@ -29,14 +30,14 @@ export default function VIP() {
       {BEN.map(b => (
         <div key={b.l} className={`vip-benefit${b.u ? '' : ' --locked'}`}>
           <div><div className="vip-benefit__label">{b.l}</div><div className="vip-benefit__value">{b.v}</div></div>
-          <span className="vip-benefit__icon">{b.u ? '\u2713' : '\uD83D\uDD12'}</span>
+          <span className="vip-benefit__icon">{b.u ? CheckIcon() : LockIcon()}</span>
         </div>
       ))}
       <h3 className="vip-section">VIP Level Roadmap</h3>
       <div className="vip-roadmap">
         {L.map(l => (
           <div key={l.lv} className={`vip-roadmap__item${l.lv === C.lv ? ' --active' : l.lv < C.lv ? ' --done' : ''}`}>
-            <div className="vip-roadmap__badge">{l.lv >= 4 ? '\uD83D\uDC51' : '\u2713'}</div>
+            <div className="vip-roadmap__badge">{l.lv >= 4 ? CrownIcon() : CheckIcon()}</div>
             <div className="vip-roadmap__lv">VIP {l.lv}</div><div className="vip-roadmap__name">{l.n}</div>
           </div>
         ))}
