@@ -10,7 +10,7 @@ export default function ForgotPassword() {
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setLoading(true);
     try {
-      await fetch('/member/forgot-password', {
+      await fetch('/service/member/forgot-password', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ contact }),
       });

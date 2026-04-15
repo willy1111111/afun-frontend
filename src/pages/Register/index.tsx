@@ -17,7 +17,7 @@ export default function Register() {
     if (password !== confirmPassword) { setError('Passwords do not match'); return; }
     setError(''); setLoading(true);
     try {
-      const res = await fetch('/member/register', {
+      const res = await fetch('/service/member/register', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ account, password, confirmPassword }),
       });

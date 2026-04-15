@@ -14,7 +14,7 @@ export default function Login() {
     e.preventDefault();
     setError(''); setLoading(true);
     try {
-      const res = await fetch('/member/login', {
+      const res = await fetch('/service/member/login', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ account, password }),
       });
