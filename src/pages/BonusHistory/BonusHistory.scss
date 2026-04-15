@@ -1,0 +1,21 @@
+.bnh { max-width: 430px; margin: 0 auto; min-height: 100vh; background: #111412; color: #fff; padding-bottom: 24px; }
+.bnh-hdr { display: flex; align-items: center; gap: 12px; padding: 16px; font-size: 17px; font-weight: 600; }
+.bnh-back { background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; padding: 0; }
+.bnh-tabs { display: flex; gap: 8px; padding: 12px 16px; flex-wrap: wrap;
+  .bnh-tab { padding: 7px 16px; border-radius: 20px; border: 1px solid #3a3d3a; background: transparent; color: #9ca3af; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px;
+    em { font-style: normal; background: #2dee88; color: #111412; font-size: 11px; border-radius: 50%; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+    &.active { background: #2dee88; color: #111412; border-color: #2dee88; font-weight: 600; em { background: #111412; color: #2dee88; } } } }
+.bnh-list { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+.bnh-item { display: flex; align-items: center; gap: 12px; background: #242626; border-radius: 12px; padding: 14px 16px;
+  &__icon { font-size: 28px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: #1a1c1a; border-radius: 10px; flex-shrink: 0; }
+  &__info { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  &__type { font-size: 15px; font-weight: 600; }
+  &__desc { font-size: 12px; color: #9ca3af; }
+  &__date { font-size: 11px; color: #6b7280; }
+  &__right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  &__amt { font-size: 17px; font-weight: 700; color: #2dee88; } }
+.bnh-badge { font-size: 11px; padding: 2px 10px; border-radius: 10px; font-weight: 600;
+  &.claimed { background: rgba(45,238,136,.15); color: #2dee88; }
+  &.pending { background: rgba(251,191,36,.15); color: #fbbf24; }
+  &.expired { background: rgba(107,114,128,.15); color: #6b7280; } }
+.bnh-empty { text-align: center; color: #6b7280; padding: 60px 16px; font-size: 14px; }

@@ -1,0 +1,19 @@
+.stg-page { padding: 16px; max-width: 430px; margin: 0 auto; }
+.stg-hdr { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 700; margin-bottom: 16px; }
+.stg-back { font-size: 22px; cursor: pointer; line-height: 1; }
+.stg-card { background: #1a1e1b; border-radius: 12px; overflow: hidden; }
+.stg-row {
+  display: flex; align-items: center; justify-content: space-between; padding: 15px 18px;
+  font-size: 14px; font-weight: 500; cursor: pointer; transition: background .2s;
+  &:hover { background: #242826; }
+  &:not(:last-child) { border-bottom: 1px solid #2a2d2a; }
+  &__label { flex: 1; }
+  &__value { color: #9ca3af; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+}
+.stg-arrow { color: #6b7280; font-size: 22px; font-weight: 300; }
+.stg-toggle {
+  width: 44px; height: 24px; border-radius: 12px; background: #3a3d3a; position: relative; cursor: pointer; transition: background .2s; flex-shrink: 0;
+  &.on { background: #2dee88; }
+  &__dot { width: 20px; height: 20px; border-radius: 50%; background: #fff; position: absolute; top: 2px; left: 2px; transition: transform .2s; }
+  &.on .stg-toggle__dot { transform: translateX(20px); }
+}

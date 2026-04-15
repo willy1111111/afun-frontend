@@ -1,0 +1,29 @@
+.vip-page { padding: 0 16px 32px; max-width: 430px; margin: 0 auto; color: #fff; }
+.vip-header { display: flex; align-items: center; justify-content: center; position: relative; height: 52px; font-weight: 600; font-size: 16px; }
+.vip-back { position: absolute; left: 0; background: none; border: none; color: #fff; font-size: 28px; cursor: pointer; padding: 0 8px; }
+.vip-card {
+  background: linear-gradient(135deg, #242626 60%, #1a3a28); border: 1px solid #2dee88; border-radius: 14px; padding: 18px; margin-bottom: 24px;
+  &__avatar { width: 48px; height: 48px; border-radius: 50%; background: #2dee88; color: #111412; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; margin-bottom: 8px; }
+  &__name { font-size: 15px; font-weight: 600; }
+  &__level { font-size: 18px; font-weight: 800; margin: 2px 0 12px; }
+  &__progress { display: flex; justify-content: space-between; font-size: 12px; color: #9ca3af; margin-bottom: 6px; }
+  &__bar { height: 8px; background: #333; border-radius: 4px; overflow: hidden; div { height: 100%; background: linear-gradient(90deg, #2dee88, #96e974); border-radius: 4px; transition: width .4s; } }
+}
+.vip-section { font-size: 16px; font-weight: 700; margin: 20px 0 12px; span { font-weight: 400; font-size: 13px; color: #9ca3af; margin-left: 8px; } }
+.vip-benefit {
+  display: flex; align-items: center; justify-content: space-between; background: #242626; border-radius: 12px; padding: 16px 18px; margin-bottom: 10px;
+  &__label { font-size: 14px; font-weight: 500; }
+  &__value { font-size: 13px; color: #2dee88; margin-top: 2px; }
+  &__icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; background: #2dee88; color: #111412; }
+  &.--locked { opacity: .5; .vip-benefit__value { color: #9ca3af; } .vip-benefit__icon { background: #333; color: #666; } }
+}
+.vip-roadmap {
+  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px;
+  &__item { min-width: 72px; text-align: center; background: #242626; border-radius: 12px; padding: 14px 8px; flex-shrink: 0; border: 2px solid transparent; }
+  &__item.--active { border-color: #2dee88; }
+  &__item.--done { opacity: .6; }
+  &__badge { width: 36px; height: 36px; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 16px; background: #333; color: #2dee88; }
+  &__item.--active &__badge { background: #2dee88; color: #111412; }
+  &__lv { font-size: 13px; font-weight: 700; }
+  &__name { font-size: 11px; color: #9ca3af; margin-top: 2px; }
+}
