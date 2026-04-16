@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
+  <!-- Dice icon for "No bets yet" empty state -->
+  <rect x="4" y="4" width="40" height="40" rx="8" fill="#242626" stroke="#2dee88" stroke-width="2"/>
+  <!-- Dice dots -->
+  <circle cx="16" cy="16" r="3" fill="#2dee88"/>
+  <circle cx="32" cy="16" r="3" fill="#2dee88"/>
+  <circle cx="24" cy="24" r="3" fill="#2dee88"/>
+  <circle cx="16" cy="32" r="3" fill="#2dee88"/>
+  <circle cx="32" cy="32" r="3" fill="#2dee88"/>
+</svg>
