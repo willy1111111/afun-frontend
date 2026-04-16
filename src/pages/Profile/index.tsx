@@ -26,7 +26,7 @@ export default function Profile() {
       <div className="profile-balance">
         <span className="profile-balance__label">Balance</span>
         {info ? (
-          <span className="profile-balance__amount">₱{Number(info?.balance ?? 0).toLocaleString('en', { minimumFractionDigits: 2 })}</span>
+          <span className="profile-balance__amount">₱{Number(info?.availableAmount ?? info?.balance ?? 0).toLocaleString('en', { minimumFractionDigits: 2 })}</span>
         ) : (
           <SkeletonText size="xl" width="60%" />
         )}
