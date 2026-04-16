@@ -28,9 +28,10 @@ export default function GameDetail() {
     setLaunching(true);
     setError('');
     try {
-      const r = await api.post<{ gameUrl: string }>('/game/wap/home/launchGame', { gameId: id, demo });
-      if (r.data?.gameUrl) {
-        window.location.href = r.data.gameUrl;
+      const r = await api.post<any>('/game/wap/home/launchGame', { gameId: id, demo });
+      const url = typeof r.data === 'string' ? r.data : r.data?.gameUrl;
+      if (url) {
+        window.location.href = url;
       } else {
         setError(r.message || 'Failed to launch game');
       }
