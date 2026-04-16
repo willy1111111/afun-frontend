@@ -18,13 +18,24 @@ export default function GameDetail() {
   }, [id]);
 
   const [launching, setLaunching] = useState(false);
+  const [error, setError] = useState('');
   const launch = async (demo?: boolean) => {
+    const token = localStorage.getItem('afun_token');
+    if (!token) {
+      nav('/login');
+      return;
+    }
     setLaunching(true);
+    setError('');
     try {
       const r = await api.post<{ gameUrl: string }>('/game/wap/home/launchGame', { gameId: id, demo });
       if (r.data?.gameUrl) {
         window.location.href = r.data.gameUrl;
+      } else {
+        setError(r.message || 'Failed to launch game');
       }
+    } catch (e: any) {
+      setError(e.message || 'Network error');
     } finally {
       setLaunching(false);
     }
@@ -51,6 +62,7 @@ export default function GameDetail() {
           <button className="btn-play" onClick={() => launch()} disabled={launching}>{launching ? 'Loading...' : 'Play Now'}</button>
           <button className="btn-demo" onClick={() => launch(true)} disabled={launching}>Demo</button>
         </div>
+        {error && <div style={{ color: 'var(--color-error)', padding: '8px 0', fontSize: 13 }}>{error}</div>}
         <div className="gd-info">
           {[['Provider', game.platformName], ['Category', game.category ?? 'Slots'], ['RTP', `${rtp}%`], ['Volatility', game.volatility ?? 'Medium']].map(([k, v]) => (
             <div key={k} className="gd-info__item"><span className="gd-info__k">{k}</span><span className="gd-info__v">{v}</span></div>
