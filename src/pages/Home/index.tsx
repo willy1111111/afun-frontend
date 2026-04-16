@@ -5,8 +5,9 @@ import { SkeletonGrid } from '../../components/Skeleton';
 import { DepositIcon, WithdrawIcon, VIPIcon, InviteIcon } from '../../components/Icons';
 import './Home.scss';
 
-interface Game { id: number; gameName: string; logo: string; platformName: string }
-interface Platform { id: number; name: string; logo: string }
+interface Game { id: number; gameId: any; gameName: string; logo: string; platformName: string; platformNo: string }
+interface Platform { id: number; name: string; logo: string; platformName?: string; platformNo?: string }
+interface GameType { typeId: number; typeNo: string; typeName: string }
 
 const BANNERS = [
   {
@@ -46,7 +47,17 @@ const ACTIONS = [
   { icon: VIPIcon, label: 'VIP', path: '/vip' },
   { icon: InviteIcon, label: 'Invite', path: '/invite' },
 ];
-const TABS = ['Hot', 'Slots', 'Live', 'Sports', 'Fishing', 'Lottery'];
+// Fallback tabs if API returns empty — matches ZF catalog category_code
+const FALLBACK_TYPES: GameType[] = [
+  { typeId: 0, typeNo: '', typeName: 'Hot' },
+  { typeId: 1, typeNo: 'SLOTS', typeName: 'Slots' },
+  { typeId: 2, typeNo: 'LIVE', typeName: 'Live Casino' },
+  { typeId: 3, typeNo: 'TABLE', typeName: 'Table Games' },
+  { typeId: 4, typeNo: 'FISH', typeName: 'Fishing' },
+  { typeId: 5, typeNo: 'ARCADE', typeName: 'Arcade' },
+  { typeId: 6, typeNo: 'POKER', typeName: 'Poker' },
+  { typeId: 7, typeNo: 'BINGO', typeName: 'Bingo' },
+];
 
 const LIVE_WINNERS = [
   { user: 'jo***23', game: 'Sweet Bonanza', amount: '\u20B112,500' },
@@ -65,21 +76,39 @@ export default function Home() {
   const navigate = useNavigate();
   const [games, setGames] = useState<Game[]>([]);
   const [platforms, setPlatforms] = useState<Platform[]>([]);
-  const [tab, setTab] = useState(0);
+  const [gameTypes, setGameTypes] = useState<GameType[]>(FALLBACK_TYPES);
+  const [activeType, setActiveType] = useState('');
   const [dot, setDot] = useState(0);
   const [loading, setLoading] = useState(true);
 
+  // Load game types + platforms on mount
   useEffect(() => {
-    Promise.all([
-      api.post<Game[]>('/game/wap/home/p/queryIndexGameList', {}).then(r => setGames(r.data || [])).catch(() => {}),
-      api.get<Platform[]>('/game/wap/home/queryPlatformList').then(r => setPlatforms(r.data || [])).catch(() => {}),
-    ]).finally(() => setLoading(false));
+    api.get<GameType[]>('/game/wap/home/p/queryGameTypeList').then(r => {
+      if (r.data?.length) {
+        setGameTypes([{ typeId: 0, typeNo: '', typeName: 'Hot' }, ...r.data]);
+      }
+    }).catch(() => {});
+    api.get<Platform[]>('/game/wap/home/queryPlatformList').then(r => setPlatforms(r.data || [])).catch(() => {});
   }, []);
+
+  // Fetch games when activeType changes
+  useEffect(() => {
+    setLoading(true);
+    api.post<Game[]>('/game/wap/home/p/queryIndexGameList', {
+      typeNo: activeType || undefined,
+      pageSize: 60,
+    }).then(r => setGames(r.data || [])).catch(() => {}).finally(() => setLoading(false));
+  }, [activeType]);
 
   useEffect(() => {
     const t = setInterval(() => setDot(d => (d + 1) % BANNERS.length), 3000);
     return () => clearInterval(t);
   }, []);
+
+  const launchGame = async (gameId: string) => {
+    const r = await api.post<{ gameUrl: string }>('/game/wap/home/launchGame', { gameId });
+    if (r.data?.gameUrl) window.open(r.data.gameUrl, '_blank');
+  };
 
   return (
     <div className="home">
@@ -137,8 +166,9 @@ export default function Home() {
 
       {/* Category Tabs */}
       <div className="tabs">
-        {TABS.map((t, i) => (
-          <span key={t} className={`tabs__item${i === tab ? ' active' : ''}`} onClick={() => setTab(i)}>{t}</span>
+        {gameTypes.map(t => (
+          <span key={t.typeNo} className={`tabs__item${activeType === t.typeNo ? ' active' : ''}`}
+            onClick={() => setActiveType(t.typeNo)}>{t.typeName}</span>
         ))}
       </div>
 
@@ -146,12 +176,14 @@ export default function Home() {
       {loading ? <SkeletonGrid count={6} /> : (
         <div className="games">
           {games.map(g => (
-            <div key={g.id} className="games__card">
-              <img src={g.logo} alt={g.gameName} className="games__img" loading="lazy" />
-              <span className="games__vendor">{g.platformName}</span>
+            <div key={g.gameId ?? g.id} className="games__card" onClick={() => launchGame(String(g.gameId ?? g.id))}>
+              <img src={g.logo} alt={g.gameName} className="games__img" loading="lazy"
+                onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+              <span className="games__vendor">{g.platformName || g.platformNo}</span>
               <div className="games__info"><span className="games__name">{g.gameName}</span></div>
             </div>
           ))}
+          {!games.length && <p style={{ color: 'var(--color-text-secondary)', textAlign: 'center', padding: 40 }}>No games found</p>}
         </div>
       )}
 
@@ -159,8 +191,8 @@ export default function Home() {
       <h3 className="section-title">Game Providers</h3>
       <div className="providers">
         {platforms.map(p => (
-          <div key={p.id} className="providers__card">
-            {p.logo ? <img src={p.logo} alt={p.name} className="providers__logo" /> : <span className="providers__name">{p.name}</span>}
+          <div key={p.id ?? p.platformNo} className="providers__card" onClick={() => navigate('/casino')}>
+            {p.logo ? <img src={p.logo} alt={p.platformName || p.name} className="providers__logo" /> : <span className="providers__name">{p.platformName || p.name}</span>}
           </div>
         ))}
       </div>
