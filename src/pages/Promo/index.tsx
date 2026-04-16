@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { SkeletonGrid } from '../../components/Skeleton';
 import './Promo.scss';
 
 const CATS = ['All', 'Welcome', 'Reload', 'Cashback', 'VIP'] as const;
@@ -18,11 +19,18 @@ const fmt = (s: number) => {
 export default function Promo() {
   const [cat, setCat] = useState(0);
   const [timers, setTimers] = useState(PROMOS.map(p => p.end));
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const t = setInterval(() => setTimers(prev => prev.map(s => Math.max(0, s - 1))), 1000);
     return () => clearInterval(t);
   }, []);
+
+  useEffect(() => {
+    setLoading(true);
+    const timer = setTimeout(() => setLoading(false), 500);
+    return () => clearTimeout(timer);
+  }, [cat]);
 
   const list = cat === 0 ? PROMOS : PROMOS.filter(p => p.cat === CATS[cat]);
 
@@ -32,7 +40,7 @@ export default function Promo() {
       <div className="promo__cats">
         {CATS.map((c, i) => <span key={c} className={`promo__cat${i === cat ? ' active' : ''}`} onClick={() => setCat(i)}>{c}</span>)}
       </div>
-      <div className="promo__list">
+      {loading ? <SkeletonGrid count={4} /> : <div className="promo__list">
         {list.map(p => {
           const idx = PROMOS.indexOf(p);
           return (
@@ -49,7 +57,7 @@ export default function Promo() {
             </div>
           );
         })}
-      </div>
+      </div>}
     </div>
   );
 }

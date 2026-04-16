@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { SkeletonText } from '../../components/Skeleton';
 import './Lottery.scss';
 
 const HISTORY = [
@@ -10,7 +11,9 @@ const HISTORY = [
 export default function Lottery() {
   const [picked, setPicked] = useState<number[]>([]);
   const [secs, setSecs] = useState(8673);
+  const [loading, setLoading] = useState(true);
   useEffect(() => { const t = setInterval(() => setSecs(s => Math.max(s - 1, 0)), 1000); return () => clearInterval(t); }, []);
+  useEffect(() => { const t = setTimeout(() => setLoading(false), 500); return () => clearTimeout(t); }, []);
   const hh = String(Math.floor(secs / 3600)).padStart(2, '0');
   const mm = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
   const ss = String(secs % 60).padStart(2, '0');
@@ -19,7 +22,7 @@ export default function Lottery() {
   return (
     <div className="lotto-page">
       <div className="lotto-banner">
-        <h2>Lotto Jackpot</h2><span className="prize">&#8369;50,000,000</span>
+        <h2>Lotto Jackpot</h2>{loading ? <SkeletonText size="xl" width="60%" /> : <span className="prize">&#8369;50,000,000</span>}
         <div className="timer">Next Draw: <b>{hh}:{mm}:{ss}</b></div>
       </div>
       <div className="lotto-picked">{picked.length ? picked.sort((a, b) => a - b).map(n =>

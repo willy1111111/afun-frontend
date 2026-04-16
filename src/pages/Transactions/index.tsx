@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TxInIcon, TxOutIcon } from '../../components/Icons';
+import { SkeletonGrid } from '../../components/Skeleton';
 import './Transactions.scss';
 
 type Tx = { type: 'deposit' | 'withdraw' | 'bonus'; method: string; date: string; amount: number; status: string };
@@ -17,13 +18,20 @@ const DATA: Tx[] = [
 export default function Transactions() {
   const nav = useNavigate();
   const [tab, setTab] = useState<string>('All');
+  const [loading, setLoading] = useState(true);
   const list = tab === 'All' ? DATA : DATA.filter(t => t.type === tab.toLowerCase());
+
+  useEffect(() => {
+    setLoading(true);
+    const timer = setTimeout(() => setLoading(false), 500);
+    return () => clearTimeout(timer);
+  }, [tab]);
 
   return (
     <div className="tx-page">
       <div className="tx-header"><button className="tx-back" onClick={() => nav(-1)}>&#8592;</button><span>Transactions</span></div>
       <div className="tx-tabs">{TABS.map(t => <button key={t} className={`tx-tab${tab === t ? ' active' : ''}`} onClick={() => setTab(t)}>{t}</button>)}</div>
-      {list.length === 0 ? <div className="tx-empty">No transactions found</div> : (
+      {loading ? <SkeletonGrid count={6} /> : list.length === 0 ? <div className="tx-empty">No transactions found</div> : (
         <div className="tx-list">{list.map((t, i) => (
           <div key={i} className="tx-item">
             <div className={`tx-icon ${t.type}`}>{t.amount >= 0 ? TxInIcon() : TxOutIcon()}</div>

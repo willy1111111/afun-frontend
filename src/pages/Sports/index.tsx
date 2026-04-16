@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { SkeletonGrid } from '../../components/Skeleton';
 import './Sports.scss';
 
 const SPORTS = ['Football', 'Basketball', 'Tennis', 'Baseball', 'Boxing', 'E-Sports'];
@@ -12,9 +13,16 @@ const MATCHES = [
 
 export default function Sports() {
   const [tab, setTab] = useState(0);
+  const [loading, setLoading] = useState(true);
   const sport = SPORTS[tab];
   const live = MATCHES.filter(m => m.live);
   const upcoming = MATCHES.filter(m => !m.live);
+
+  useEffect(() => {
+    setLoading(true);
+    const timer = setTimeout(() => setLoading(false), 500);
+    return () => clearTimeout(timer);
+  }, [tab]);
 
   return (
     <div className="sports-page">
@@ -23,7 +31,9 @@ export default function Sports() {
           <span key={s} className={`stab${i === tab ? ' active' : ''}`} onClick={() => setTab(i)}>{s}</span>
         ))}
       </div>
-      {UNAVAIL.has(sport) ? (
+      {loading ? (
+        <SkeletonGrid count={4} />
+      ) : UNAVAIL.has(sport) ? (
         <div className="coming-soon"><span>Coming Soon</span><p>{sport} betting will be available shortly</p></div>
       ) : (<>
         <h3 className="sec-title"><span className="live-dot" />Live Matches</h3>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../apis/services';
+import { SkeletonGrid } from '../../components/Skeleton';
 import './BetHistory.scss';
 
 type Bet = { gameName: string; vendorName: string; betAmount: number; winAmount: number; betTime: string; status: number };
@@ -40,7 +41,7 @@ export default function BetHistory() {
           <div><span className="bh-summary__lbl">Net P/L</span><span className={net >= 0 ? 'win' : 'lose'}>{net >= 0 ? '+' : '-'}{fmt(net)}</span></div>
         </div>
       )}
-      {loading ? <p className="bh-empty">Loading...</p> : bets.length === 0 ? <p className="bh-empty">No bet records found</p> : (
+      {loading ? <SkeletonGrid count={6} /> : bets.length === 0 ? <p className="bh-empty">No bet records found</p> : (
         <div className="bh-list">{bets.map((b, i) => {
           const profit = b.winAmount - b.betAmount;
           const won = b.status === 1; const lost = b.status === 2; const pending = !won && !lost;

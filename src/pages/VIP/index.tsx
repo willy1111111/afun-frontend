@@ -1,5 +1,7 @@
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckIcon, LockIcon, CrownIcon } from '../../components/Icons';
+import { SkeletonText } from '../../components/Skeleton';
 import './VIP.scss';
 
 const L = [
@@ -17,13 +19,15 @@ const BEN = [
 
 export default function VIP() {
   const nav = useNavigate();
+  const [loading, setLoading] = useState(true);
+  useEffect(() => { const t = setTimeout(() => setLoading(false), 500); return () => clearTimeout(t); }, []);
   return (
     <div className="vip-page">
       <header className="vip-header"><button className="vip-back" onClick={() => nav(-1)}>&#8249;</button>VIP Club</header>
       <div className="vip-card">
         <div className="vip-card__avatar">JD</div>
-        <div><div className="vip-card__name">Juan Dela Cruz</div><div className="vip-card__level">VIP LEVEL {C.lv} / ANTAS {C.lv}</div></div>
-        <div className="vip-card__progress"><span>{PTS.toLocaleString()} / {C.pts.toLocaleString()} PTS</span><span>{PCT}%</span></div>
+        <div>{loading ? <><SkeletonText width="50%" /><SkeletonText width="40%" /></> : <><div className="vip-card__name">Juan Dela Cruz</div><div className="vip-card__level">VIP LEVEL {C.lv} / ANTAS {C.lv}</div></>}</div>
+        <div className="vip-card__progress">{loading ? <SkeletonText width="100%" /> : <><span>{PTS.toLocaleString()} / {C.pts.toLocaleString()} PTS</span><span>{PCT}%</span></>}</div>
         <div className="vip-card__bar"><div style={{ width: `${PCT}%` }} /></div>
       </div>
       <h3 className="vip-section">Your VIP Benefits <span>/ Mga Benepisyo</span></h3>

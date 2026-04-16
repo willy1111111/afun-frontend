@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../apis/services';
+import { SkeletonGrid } from '../../components/Skeleton';
 import './SearchGames.scss';
 
 interface Game { id: string; name: string; logo: string; platformName: string; hotFlag?: number; newFlag?: number }
@@ -52,15 +53,17 @@ export default function SearchGames() {
       <div className="sg-tabs">{TABS.map((t, i) => <span key={t} className={`sg-tab${i === tab ? ' active' : ''}`} onClick={() => setTab(i)}>{t}</span>)}</div>
       {query && <p className="sg-count">{games.length}+ results for &ldquo;{query}&rdquo;</p>}
       <div className="sg-grid">
-        {games.map(g => (
-          <div key={g.id} className="sg-card">
-            <img src={g.logo} alt={g.name} loading="lazy" />
-            {g.hotFlag === 1 && <span className="sg-badge hot">HOT</span>}
-            {g.newFlag === 1 && <span className="sg-badge new">NEW</span>}
-            <span className="sg-vendor">{g.platformName}</span>
-            <div className="sg-name">{g.name}</div>
-          </div>))}
-        {!loading && !games.length && <p className="sg-empty">No games found</p>}
+        {loading && !games.length ? <SkeletonGrid count={6} /> : <>
+          {games.map(g => (
+            <div key={g.id} className="sg-card">
+              <img src={g.logo} alt={g.name} loading="lazy" />
+              {g.hotFlag === 1 && <span className="sg-badge hot">HOT</span>}
+              {g.newFlag === 1 && <span className="sg-badge new">NEW</span>}
+              <span className="sg-vendor">{g.platformName}</span>
+              <div className="sg-name">{g.name}</div>
+            </div>))}
+          {!loading && !games.length && <p className="sg-empty">No games found</p>}
+        </>}
       </div>
       {hasMore && games.length > 0 && <button className="sg-more" onClick={loadMore} disabled={loading}>{loading ? 'Loading...' : 'Load More / Magpakita pa'}</button>}
     </div>
