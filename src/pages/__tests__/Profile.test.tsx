@@ -58,4 +58,22 @@ describe('Profile page', () => {
     expect(localStorage.getItem('afun_token')).toBeNull();
     expect(mockNavigate).toHaveBeenCalledWith('/login');
   });
+
+  it('balance displays formatted amount with peso sign and decimals', async () => {
+    wrap(<Profile />);
+    // mockInfo.balance = 12500.5 -> should display as "₱12,500.50"
+    await waitFor(() => {
+      const balanceEl = screen.getByText(/12,500\.50/);
+      expect(balanceEl).toBeInTheDocument();
+      expect(balanceEl.textContent).toContain('₱');
+    });
+  });
+
+  it('shows skeleton when info has not loaded yet', () => {
+    // Make the API hang (never resolve)
+    vi.mocked(api.get).mockReturnValue(new Promise(() => {}));
+    wrap(<Profile />);
+    // Balance section should show skeleton, not the amount
+    expect(screen.queryByText(/12,500/)).not.toBeInTheDocument();
+  });
 });

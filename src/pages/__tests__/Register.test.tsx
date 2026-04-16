@@ -70,4 +70,57 @@ describe('Register page', () => {
 
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/login'));
   });
+
+  it('shows network error message when fetch rejects', async () => {
+    const user = userEvent.setup();
+    mockFetch.mockRejectedValueOnce(new Error('Network error'));
+    renderRegister();
+    await user.type(screen.getByPlaceholderText(/username/i), 'user1');
+    await user.type(screen.getByPlaceholderText('Password'), 'pass1');
+    await user.type(screen.getByPlaceholderText(/confirm password/i), 'pass1');
+    await user.click(screen.getByRole('button', { name: /register/i }));
+
+    await waitFor(() => expect(screen.getByText(/network error/i)).toBeInTheDocument());
+  });
+
+  it('shows API error response message', async () => {
+    const user = userEvent.setup();
+    mockFetch.mockResolvedValueOnce({
+      ok: false,
+      json: async () => ({ message: 'Username already exists' }),
+    });
+    renderRegister();
+    await user.type(screen.getByPlaceholderText(/username/i), 'existinguser');
+    await user.type(screen.getByPlaceholderText('Password'), 'pass1');
+    await user.type(screen.getByPlaceholderText(/confirm password/i), 'pass1');
+    await user.click(screen.getByRole('button', { name: /register/i }));
+
+    await waitFor(() => expect(screen.getByText(/username already exists/i)).toBeInTheDocument());
+  });
+
+  it('toggles password visibility when Show/Hide button is clicked', async () => {
+    const user = userEvent.setup();
+    renderRegister();
+    const pwdInput = screen.getByPlaceholderText('Password');
+    const confirmInput = screen.getByPlaceholderText(/confirm password/i);
+    const toggleBtn = screen.getByRole('button', { name: /show/i });
+
+    // Initially password type
+    expect(pwdInput).toHaveAttribute('type', 'password');
+    expect(confirmInput).toHaveAttribute('type', 'password');
+
+    // Click to show
+    await user.click(toggleBtn);
+    expect(pwdInput).toHaveAttribute('type', 'text');
+    expect(confirmInput).toHaveAttribute('type', 'text');
+    expect(screen.getByRole('button', { name: /hide/i })).toBeInTheDocument();
+  });
+
+  it('accepts phone number input', async () => {
+    const user = userEvent.setup();
+    renderRegister();
+    const phoneInput = screen.getByPlaceholderText(/phone/i);
+    await user.type(phoneInput, '09171234567');
+    expect(phoneInput).toHaveValue('09171234567');
+  });
 });

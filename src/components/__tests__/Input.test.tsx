@@ -64,4 +64,33 @@ describe('OTPInput', () => {
     fireEvent.change(cells[2], { target: { value: '9' } });
     expect(onChange).toHaveBeenCalledWith('1290');
   });
+
+  it('does not focus previous on Backspace when cell has value', () => {
+    const onChange = vi.fn();
+    const { container } = render(<OTPInput length={4} value="1234" onChange={onChange} />);
+    const cells = container.querySelectorAll<HTMLInputElement>('.af-otp__cell');
+    cells[1].focus();
+    fireEvent.keyDown(cells[1], { key: 'Backspace' });
+    // Should NOT move focus since cell has a value (chars[1] = "2" is truthy)
+    expect(document.activeElement).toBe(cells[1]);
+  });
+
+  it('handles non-Backspace key in onKeyDown without side effects', () => {
+    const onChange = vi.fn();
+    const { container } = render(<OTPInput length={4} value="1234" onChange={onChange} />);
+    const cells = container.querySelectorAll<HTMLInputElement>('.af-otp__cell');
+    cells[1].focus();
+    fireEvent.keyDown(cells[1], { key: 'Enter' });
+    // No focus change, no onChange
+    expect(document.activeElement).toBe(cells[1]);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('rejects non-digit input', () => {
+    const onChange = vi.fn();
+    const { container } = render(<OTPInput length={4} value="1234" onChange={onChange} />);
+    const cells = container.querySelectorAll<HTMLInputElement>('.af-otp__cell');
+    fireEvent.change(cells[0], { target: { value: 'a' } });
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });

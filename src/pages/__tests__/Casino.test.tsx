@@ -64,4 +64,108 @@ describe('Casino page', () => {
       ),
     );
   });
+
+  it('search filters games client-side', async () => {
+    const user = userEvent.setup();
+    renderCasino();
+    await waitFor(() => expect(screen.getByText('Lucky Spin')).toBeInTheDocument());
+
+    const input = screen.getByPlaceholderText(/search games/i);
+    await user.type(input, 'Lucky');
+
+    expect(screen.getByText('Lucky Spin')).toBeInTheDocument();
+    expect(screen.queryByText('Big Bass')).not.toBeInTheDocument();
+  });
+
+  it('clicking vendor chip filters games by platNo', async () => {
+    const platforms = [
+      { platformNo: 'PG', platformName: 'PG Soft' },
+      { platformNo: 'PP', platformName: 'Pragmatic' },
+    ];
+    mockGet.mockResolvedValue({ data: platforms });
+    const user = userEvent.setup();
+    renderCasino();
+    await waitFor(() => {
+      const chips = document.querySelectorAll('.casino-vendors .chip');
+      expect(chips.length).toBeGreaterThan(1);
+    });
+
+    // Click the vendor chip (inside .casino-vendors), not the badge
+    const vendorChips = document.querySelectorAll('.casino-vendors .chip');
+    const pgChip = Array.from(vendorChips).find(el => el.textContent === 'PG Soft')!;
+    await user.click(pgChip);
+
+    await waitFor(() =>
+      expect(mockPost).toHaveBeenCalledWith(
+        '/game/wap/home/p/queryIndexGameList',
+        expect.objectContaining({ platformNo: 'PG' }),
+      ),
+    );
+  });
+
+  it('launch game opens new tab via window.open', async () => {
+    mockPost.mockImplementation((url: string) => {
+      if (url.includes('launchGame')) {
+        return Promise.resolve({ data: { gameUrl: 'https://game.example.com/play' } });
+      }
+      return Promise.resolve({ data: games });
+    });
+    const user = userEvent.setup();
+    renderCasino();
+    await waitFor(() => expect(screen.getByText('Lucky Spin')).toBeInTheDocument());
+
+    const card = screen.getByText('Lucky Spin').closest('.game-card')!;
+    await user.click(card);
+
+    await waitFor(() =>
+      expect(window.open).toHaveBeenCalledWith('https://game.example.com/play', '_blank'),
+    );
+  });
+
+  it('game card image error handler hides the image', async () => {
+    mockPost.mockResolvedValue({
+      data: [{ gameId: '99', gameName: 'ErrorGame', logo: '/bad.png', platformNo: 'X', platformName: 'X' }],
+    });
+    renderCasino();
+    await waitFor(() => expect(screen.getByText('ErrorGame')).toBeInTheDocument());
+
+    const img = screen.getByAltText('ErrorGame') as HTMLImageElement;
+    // Simulate the image error
+    img.dispatchEvent(new Event('error', { bubbles: true }));
+
+    expect(img.style.display).toBe('none');
+  });
+
+  it('shows "No games found" when filtered list is empty', async () => {
+    mockPost.mockResolvedValue({ data: [] });
+    renderCasino();
+    await waitFor(() => expect(screen.getByText('No games found')).toBeInTheDocument());
+  });
+
+  it('clicking "All Providers" resets the vendor filter', async () => {
+    const platforms = [
+      { platformNo: 'PG', platformName: 'PG Soft' },
+    ];
+    mockGet.mockResolvedValue({ data: platforms });
+    const user = userEvent.setup();
+    renderCasino();
+    await waitFor(() => {
+      const chips = document.querySelectorAll('.casino-vendors .chip');
+      expect(chips.length).toBeGreaterThan(1);
+    });
+
+    // First select a vendor
+    const pgChip = Array.from(document.querySelectorAll('.casino-vendors .chip')).find(el => el.textContent === 'PG Soft')!;
+    await user.click(pgChip);
+    await waitFor(() =>
+      expect(mockPost).toHaveBeenCalledWith(
+        '/game/wap/home/p/queryIndexGameList',
+        expect.objectContaining({ platformNo: 'PG' }),
+      ),
+    );
+
+    // Then click All Providers to reset
+    await user.click(screen.getByText('All Providers'));
+    expect(screen.getByText('All Providers').className).toContain('active');
+  });
 });

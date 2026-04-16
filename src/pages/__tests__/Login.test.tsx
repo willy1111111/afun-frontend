@@ -67,4 +67,37 @@ describe('Login page', () => {
 
     await waitFor(() => expect(screen.getByText(/invalid credentials/i)).toBeInTheDocument());
   });
+
+  it('shows error when API returns no token', async () => {
+    const user = userEvent.setup();
+    mockFetch.mockResolvedValueOnce({
+      json: async () => ({ code: 200, data: {} }),
+    });
+    renderLogin();
+    await user.type(screen.getByPlaceholderText(/phone number or email/i), 'user1');
+    await user.type(screen.getByPlaceholderText(/password/i), 'pass1');
+    await user.click(screen.getByRole('button', { name: /login/i }));
+
+    await waitFor(() => expect(screen.getByText(/no token received/i)).toBeInTheDocument());
+    expect(localStorage.getItem('afun_token')).toBeNull();
+  });
+
+  it('toggles password visibility when Show/Hide button is clicked', async () => {
+    const user = userEvent.setup();
+    renderLogin();
+    const pwdInput = screen.getByPlaceholderText(/password/i);
+    const toggleBtn = screen.getByRole('button', { name: /show/i });
+
+    // Initially password type
+    expect(pwdInput).toHaveAttribute('type', 'password');
+
+    // Click to show
+    await user.click(toggleBtn);
+    expect(pwdInput).toHaveAttribute('type', 'text');
+    expect(screen.getByRole('button', { name: /hide/i })).toBeInTheDocument();
+
+    // Click to hide again
+    await user.click(screen.getByRole('button', { name: /hide/i }));
+    expect(pwdInput).toHaveAttribute('type', 'password');
+  });
 });

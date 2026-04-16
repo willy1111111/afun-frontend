@@ -7,6 +7,12 @@ vi.mock('../../apis/services', () => ({
   default: { get: vi.fn(), post: vi.fn() },
 }));
 
+const mockNavigate = vi.fn();
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual('react-router-dom');
+  return { ...actual, useNavigate: () => mockNavigate };
+});
+
 import api from '../../apis/services';
 import Deposit from '../Deposit';
 
@@ -54,5 +60,42 @@ describe('Deposit page', () => {
     wrap(<Deposit />);
     await waitFor(() => expect(screen.getByText('Deposit Now')).toBeInTheDocument());
     expect(screen.getByText('Deposit Now').tagName).toBe('BUTTON');
+  });
+
+  it('fetches balance from API on mount and displays it', async () => {
+    vi.mocked(api.get).mockResolvedValue({ code: 0, data: { balance: 5000 }, message: 'ok' });
+    wrap(<Deposit />);
+
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/member/myInfo'));
+    await waitFor(() => expect(screen.getByText(/5,000\.00/)).toBeInTheDocument());
+  });
+
+  it('deposit submit button is enabled when amount is valid', async () => {
+    wrap(<Deposit />);
+    await waitFor(() => expect(screen.getByText('Deposit Now')).toBeInTheDocument());
+    // Default amount is 100, which is >= 50, so button should be enabled
+    const btn = screen.getByText('Deposit Now');
+    expect(btn).not.toBeDisabled();
+  });
+
+  it('custom amount input updates the active deposit amount', async () => {
+    const user = userEvent.setup();
+    wrap(<Deposit />);
+    await waitFor(() => expect(screen.getByText('Deposit Now')).toBeInTheDocument());
+
+    const input = screen.getByPlaceholderText('0.00');
+    await user.type(input, '250');
+
+    // The submit button should still be enabled for a valid custom amount
+    expect(screen.getByText('Deposit Now')).not.toBeDisabled();
+  });
+
+  it('back button navigates back', async () => {
+    const user = userEvent.setup();
+    wrap(<Deposit />);
+
+    const backBtn = document.querySelector('.deposit__back')!;
+    await user.click(backBtn);
+    expect(mockNavigate).toHaveBeenCalledWith(-1);
   });
 });
