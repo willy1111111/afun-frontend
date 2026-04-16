@@ -18,11 +18,42 @@ export default function Deposit() {
   const [method, setMethod] = useState('gcash');
   const [amount, setAmount] = useState(100);
   const [custom, setCustom] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState('');
 
-  useEffect(() => { api.get('/member/myInfo').then(r => setBalance(r.data?.balance ?? 0)).catch(() => {}); }, []);
+  useEffect(() => { api.get('/member/myInfo').then(r => {
+    const b = r.data?.availableAmount ?? r.data?.balance ?? 0;
+    setBalance(typeof b === 'string' ? parseFloat(b) : b);
+  }).catch(() => {}); }, []);
 
   const active = custom ? Number(custom) : amount;
   const valid = active >= 50 && active <= 500000;
+
+  const handleDeposit = async () => {
+    if (!valid || submitting) return;
+    setSubmitting(true);
+    try {
+      const r = await api.post('/pay/wap/trade/pay', {
+        amount: active,
+        paymentMerchantId: 1,
+        modeId: 1,
+      });
+      if (r.code === 200) {
+        setSuccess(`Deposit of \u20B1${active.toLocaleString()} successful!`);
+        // Refresh balance
+        const info = await api.get('/member/myInfo');
+        const b = info.data?.availableAmount ?? info.data?.balance ?? 0;
+        setBalance(typeof b === 'string' ? parseFloat(b) : b);
+        setCustom('');
+      } else {
+        alert(r.message || 'Deposit failed');
+      }
+    } catch {
+      alert('Network error');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="deposit">
@@ -56,7 +87,8 @@ export default function Deposit() {
           value={custom} onChange={e => setCustom(e.target.value)} />
       </div>
       <span className="deposit__hint">Min: &#8369;50 / Max: &#8369;500,000</span>
-      <button className="deposit__submit" disabled={!valid}>Deposit Now</button>
+      {success && <div style={{ background: 'var(--color-success)', color: '#000', padding: '12px', borderRadius: 8, marginBottom: 12, textAlign: 'center', fontWeight: 600 }}>{success}</div>}
+      <button className="deposit__submit" disabled={!valid || submitting} onClick={handleDeposit}>{submitting ? 'Processing...' : 'Deposit Now'}</button>
       <div className="deposit__info">
         <div><span className="deposit__info-icon">{ZapIcon()}</span><b>Instant Credit</b> - Funds available immediately</div>
         <div><span className="deposit__info-icon">{MoneyBagIcon()}</span><b>Minimum Deposit:</b> &#8369;50</div>
