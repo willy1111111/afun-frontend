@@ -1,0 +1,31 @@
+.badge {
+  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--radius-full);
+  font-size: 10px; font-weight: 700; text-transform: uppercase; line-height: 1.4; letter-spacing: .4px;
+  &--hot { background: var(--color-hot); color: #fff; }
+  &--new { background: var(--color-primary); color: #111412; }
+  &--live { background: var(--color-error); color: #fff; animation: badge-pulse 1.5s ease-in-out infinite; }
+  &--success { background: var(--color-success); color: #111412; }
+  &--warning { background: var(--color-warning); color: #111412; }
+  &--error { background: var(--color-error); color: #fff; }
+}
+
+@keyframes badge-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+
+$avatar-sizes: (sm: 32px, md: 40px, lg: 56px);
+.avatar {
+  border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+  background: var(--color-gradient); flex-shrink: 0;
+  @each $s, $v in $avatar-sizes {
+    &--#{$s} { width: $v; height: $v; font-size: calc(#{$v} * .36); }
+  }
+  img { width: 100%; height: 100%; object-fit: cover; }
+  span { font-weight: 700; color: #111412; }
+}
+
+.progress-track {
+  width: 100%; background: var(--color-bg-card); border-radius: var(--radius-full); overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: var(--color-gradient); border-radius: var(--radius-full);
+  transition: width .4s ease;
+}

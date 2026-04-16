@@ -1,0 +1,40 @@
+.toggle {
+  display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer;
+  &--disabled { opacity: .5; pointer-events: none; }
+  &__track {
+    width: 48px; height: 24px; border-radius: var(--radius-full); border: none;
+    background: var(--color-text-disabled); position: relative; cursor: pointer;
+    transition: background .2s;
+    &--on { background: var(--color-primary); }
+  }
+  &__thumb {
+    position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+    border-radius: 50%; background: #fff; transition: transform .2s;
+    .toggle__track--on > & { transform: translateX(24px); }
+  }
+  &__label { font-size: 14px; color: var(--color-text-primary); user-select: none; }
+}
+
+.tabs {
+  display: flex; overflow-x: auto; gap: var(--space-4); scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+  &__item {
+    flex-shrink: 0; background: none; border: none; padding: var(--space-2) 0;
+    font-family: var(--font-family); font-size: 14px; font-weight: 600;
+    color: var(--color-text-secondary); cursor: pointer;
+    border-bottom: 2px solid transparent; transition: color .2s, border-color .2s;
+    &--active { color: var(--color-text-primary); border-bottom-color: var(--color-primary); }
+  }
+}
+
+.chips {
+  display: flex; overflow-x: auto; gap: var(--space-2); scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+  &__item {
+    flex-shrink: 0; border: none; border-radius: var(--radius-full);
+    padding: var(--space-2) var(--space-4); font-family: var(--font-family);
+    font-size: 13px; font-weight: 500; color: var(--color-text-secondary);
+    background: var(--color-bg-card); cursor: pointer; transition: background .2s, color .2s;
+    &--active { background: var(--color-gradient); color: #111412; }
+  }
+}
