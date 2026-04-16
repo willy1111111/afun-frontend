@@ -1,0 +1,58 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+vi.mock('../../apis/services', () => ({
+  default: { get: vi.fn(), post: vi.fn() },
+}));
+
+import api from '../../apis/services';
+import Deposit from '../Deposit';
+
+const wrap = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
+
+beforeEach(() => {
+  vi.mocked(api.get).mockResolvedValue({ code: 0, data: { balance: 5000 }, message: 'ok' });
+});
+
+describe('Deposit page', () => {
+  it('renders payment methods', async () => {
+    wrap(<Deposit />);
+    await waitFor(() => expect(screen.getByText('GCash')).toBeInTheDocument());
+    expect(screen.getByText('Maya')).toBeInTheDocument();
+    expect(screen.getByText('Bank')).toBeInTheDocument();
+    expect(screen.getByText('Coins.ph')).toBeInTheDocument();
+  });
+
+  it('renders quick amount buttons', async () => {
+    wrap(<Deposit />);
+    for (const amt of [100, 300, 500, 1000, 3000, 5000]) {
+      const label = `\u20B1${amt.toLocaleString()}`;
+      await waitFor(() => expect(screen.getByText(label)).toBeInTheDocument());
+    }
+  });
+
+  it('selecting a payment method highlights it', async () => {
+    const user = userEvent.setup();
+    wrap(<Deposit />);
+    await waitFor(() => expect(screen.getByText('Maya')).toBeInTheDocument());
+    await user.click(screen.getByText('Maya'));
+    const mayaCard = screen.getByText('Maya').closest('.deposit__method');
+    expect(mayaCard?.classList.contains('active')).toBe(true);
+  });
+
+  it('selecting an amount updates the active button', async () => {
+    const user = userEvent.setup();
+    wrap(<Deposit />);
+    const btn500 = await waitFor(() => screen.getByText('\u20B1500'));
+    await user.click(btn500);
+    expect(btn500.classList.contains('active')).toBe(true);
+  });
+
+  it('deposit button exists', async () => {
+    wrap(<Deposit />);
+    await waitFor(() => expect(screen.getByText('Deposit Now')).toBeInTheDocument());
+    expect(screen.getByText('Deposit Now').tagName).toBe('BUTTON');
+  });
+});
