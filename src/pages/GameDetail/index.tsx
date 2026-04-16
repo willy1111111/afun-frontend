@@ -17,9 +17,17 @@ export default function GameDetail() {
     api.post<Game[]>('/game/wap/home/p/queryIndexGameList', { gameId: id }).then(r => setSimilar((r.data ?? []).filter(g => g.id !== id).slice(0, 6))).catch(() => {});
   }, [id]);
 
+  const [launching, setLaunching] = useState(false);
   const launch = async (demo?: boolean) => {
-    const r = await api.post<{ gameUrl: string }>('/game/wap/home/launchGame', { gameId: id, demo });
-    if (r.data?.gameUrl) window.open(r.data.gameUrl, '_blank');
+    setLaunching(true);
+    try {
+      const r = await api.post<{ gameUrl: string }>('/game/wap/home/launchGame', { gameId: id, demo });
+      if (r.data?.gameUrl) {
+        window.location.href = r.data.gameUrl;
+      }
+    } finally {
+      setLaunching(false);
+    }
   };
 
   if (!game) return <div className="gd-loading">Loading...</div>;
@@ -40,8 +48,8 @@ export default function GameDetail() {
           <div className="gd-rtp__bar"><div style={{ width: `${rtp}%` }} /></div>
         </div>
         <div className="gd-actions">
-          <button className="btn-play" onClick={() => launch()}>Play Now</button>
-          <button className="btn-demo" onClick={() => launch(true)}>Demo</button>
+          <button className="btn-play" onClick={() => launch()} disabled={launching}>{launching ? 'Loading...' : 'Play Now'}</button>
+          <button className="btn-demo" onClick={() => launch(true)} disabled={launching}>Demo</button>
         </div>
         <div className="gd-info">
           {[['Provider', game.platformName], ['Category', game.category ?? 'Slots'], ['RTP', `${rtp}%`], ['Volatility', game.volatility ?? 'Medium']].map(([k, v]) => (

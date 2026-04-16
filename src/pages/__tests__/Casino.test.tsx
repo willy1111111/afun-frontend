@@ -1,6 +1,13 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
+
+const mockNavigate = vi.fn();
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual('react-router-dom');
+  return { ...actual, useNavigate: () => mockNavigate };
+});
+
 import Casino from '../Casino';
 
 vi.mock('../../apis/services', () => ({
@@ -20,6 +27,7 @@ const games = [
 ];
 
 beforeEach(() => {
+  vi.clearAllMocks();
   mockGet.mockResolvedValue({ data: [] });
   mockPost.mockResolvedValue({ data: games });
 });
@@ -103,13 +111,7 @@ describe('Casino page', () => {
     );
   });
 
-  it('launch game opens new tab via window.open', async () => {
-    mockPost.mockImplementation((url: string) => {
-      if (url.includes('launchGame')) {
-        return Promise.resolve({ data: { gameUrl: 'https://game.example.com/play' } });
-      }
-      return Promise.resolve({ data: games });
-    });
+  it('clicking game card navigates to /game/:id', async () => {
     const user = userEvent.setup();
     renderCasino();
     await waitFor(() => expect(screen.getByText('Lucky Spin')).toBeInTheDocument());
@@ -117,9 +119,7 @@ describe('Casino page', () => {
     const card = screen.getByText('Lucky Spin').closest('.game-card')!;
     await user.click(card);
 
-    await waitFor(() =>
-      expect(window.open).toHaveBeenCalledWith('https://game.example.com/play', '_blank'),
-    );
+    expect(mockNavigate).toHaveBeenCalledWith('/game/1');
   });
 
   it('game card image error handler hides the image', async () => {

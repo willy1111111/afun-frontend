@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../../apis/services';
 import { SkeletonGrid } from '../../components/Skeleton';
 import './Casino.scss';
@@ -19,6 +20,7 @@ const CATEGORIES = [
 ];
 
 export default function Casino() {
+  const navigate = useNavigate();
   const [category, setCategory] = useState('');
   const [platforms, setPlatforms] = useState<Platform[]>([]);
   const [platNo, setPlatNo] = useState('');
@@ -53,10 +55,7 @@ export default function Casino() {
   const visibleVendors = [...new Set(games.map(g => g.platformNo))];
   const vendorPlatforms = platforms.filter(p => !platNo || visibleVendors.includes(p.platformNo));
 
-  const launch = async (gameId: string) => {
-    const r = await api.post<{ gameUrl: string }>('/game/wap/home/launchGame', { gameId });
-    if (r.data?.gameUrl) window.open(r.data.gameUrl, '_blank');
-  };
+  const launch = (gameId: string) => navigate(`/game/${gameId}`);
 
   return (
     <div className="casino-page">

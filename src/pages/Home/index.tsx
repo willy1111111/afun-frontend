@@ -105,11 +105,6 @@ export default function Home() {
     return () => clearInterval(t);
   }, []);
 
-  const launchGame = async (gameId: string) => {
-    const r = await api.post<{ gameUrl: string }>('/game/wap/home/launchGame', { gameId });
-    if (r.data?.gameUrl) window.open(r.data.gameUrl, '_blank');
-  };
-
   return (
     <div className="home">
       {/* Banner Carousel */}
@@ -176,7 +171,7 @@ export default function Home() {
       {loading ? <SkeletonGrid count={6} /> : (
         <div className="games">
           {games.map(g => (
-            <div key={g.gameId ?? g.id} className="games__card" onClick={() => launchGame(String(g.gameId ?? g.id))}>
+            <div key={g.gameId ?? g.id} className="games__card" onClick={() => navigate(`/game/${g.gameId ?? g.id}`)}>
               <img src={g.logo} alt={g.gameName} className="games__img" loading="lazy"
                 onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
               <span className="games__vendor">{g.platformName || g.platformNo}</span>
