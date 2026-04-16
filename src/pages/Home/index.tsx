@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../../apis/services';
 import { SkeletonGrid } from '../../components/Skeleton';
 import { DepositIcon, WithdrawIcon, VIPIcon, InviteIcon } from '../../components/Icons';
@@ -40,10 +41,10 @@ const BANNERS = [
   },
 ];
 const ACTIONS = [
-  { icon: DepositIcon, label: 'Deposit' },
-  { icon: WithdrawIcon, label: 'Withdraw' },
-  { icon: VIPIcon, label: 'VIP' },
-  { icon: InviteIcon, label: 'Invite' },
+  { icon: DepositIcon, label: 'Deposit', path: '/deposit' },
+  { icon: WithdrawIcon, label: 'Withdraw', path: '/withdraw' },
+  { icon: VIPIcon, label: 'VIP', path: '/vip' },
+  { icon: InviteIcon, label: 'Invite', path: '/invite' },
 ];
 const TABS = ['Hot', 'Slots', 'Live', 'Sports', 'Fishing', 'Lottery'];
 
@@ -61,6 +62,7 @@ const LIVE_WINNERS = [
 ];
 
 export default function Home() {
+  const navigate = useNavigate();
   const [games, setGames] = useState<Game[]>([]);
   const [platforms, setPlatforms] = useState<Platform[]>([]);
   const [tab, setTab] = useState(0);
@@ -126,7 +128,7 @@ export default function Home() {
       {/* Quick Actions */}
       <div className="actions">
         {ACTIONS.map(a => (
-          <div key={a.label} className="actions__card">
+          <div key={a.label} className="actions__card" onClick={() => navigate(a.path)}>
             <span className="actions__icon">{a.icon()}</span>
             <span className="actions__label">{a.label}</span>
           </div>
