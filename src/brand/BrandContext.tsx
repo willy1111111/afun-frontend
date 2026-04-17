@@ -55,8 +55,11 @@ export function BrandProvider({ children }: { children: React.ReactNode }) {
         // logoUrl: if backend returns an empty/missing value, leave empty so
         // the Layout falls back to the bundled /logo.svg without attempting a
         // broken fetch + onError swap (which flashes a broken image).
+        // brandName used for <title> — backend exposes both `title` (full
+        // display title, e.g. "WJ02 Casino") and `brandName` (short code,
+        // e.g. "wj02"). Prefer `title` since it's the human-facing string.
         const next: BrandConfig = {
-          brandName: d.brandName || DEFAULT_CONFIG.brandName,
+          brandName: d.title || d.brandName || DEFAULT_CONFIG.brandName,
           logoUrl: d.logoUrl || d.logo || '',
           primaryColor: d.primaryColor || d.themeColor || DEFAULT_CONFIG.primaryColor,
           welcomeBonus: d.welcomeBonus || DEFAULT_CONFIG.welcomeBonus,
