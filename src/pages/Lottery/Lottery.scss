@@ -3,27 +3,27 @@
   background: linear-gradient(135deg, #e8c829, #f5d740); border-radius: 16px; padding: 20px;
   color: #111412; margin-bottom: 16px; text-align: center;
   h2 { font-size: 18px; margin: 0 0 4px; } .prize { font-size: 28px; font-weight: 800; }
-  .timer { margin-top: 8px; font-size: 13px; b { color: #111412; background: #2dee88;
+  .timer { margin-top: 8px; font-size: 13px; b { color: #111412; background: var(--brand-primary, #2dee88);
     padding: 3px 10px; border-radius: 6px; font-size: 14px; margin-left: 6px; } }
 }
 .lotto-picked { display: flex; gap: 8px; justify-content: center; min-height: 40px;
   align-items: center; margin-bottom: 14px;
-  .ball { width: 36px; height: 36px; border-radius: 50%; background: #2dee88; color: #111412;
+  .ball { width: 36px; height: 36px; border-radius: 50%; background: var(--brand-primary, #2dee88); color: #111412;
     display: grid; place-items: center; font-weight: 700; font-size: 14px; }
   .hint { color: #6b7280; font-size: 13px; } }
 .lotto-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 16px;
   .cell { aspect-ratio: 1; border-radius: 10px; background: #242626; display: grid;
     place-items: center; font-size: 13px; font-weight: 600; color: #fff; cursor: pointer;
-    transition: all .15s; &.on { background: #2dee88; color: #111412; } } }
+    transition: all .15s; &.on { background: var(--brand-primary, #2dee88); color: #111412; } } }
 .lotto-buy { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 16px;
   font-weight: 700; color: #111412; cursor: pointer; margin-bottom: 20px;
-  background: linear-gradient(135deg, #2dee88, #96e974);
+  background: linear-gradient(135deg, var(--brand-primary, #2dee88), #96e974);
   &:disabled { opacity: .4; cursor: default; } }
 .lotto-hdr { font-size: 15px; margin: 0 0 10px; color: #fff;
-  border-left: 3px solid #2dee88; padding-left: 8px; }
+  border-left: 3px solid var(--brand-primary, #2dee88); padding-left: 8px; }
 .lotto-hist { display: flex; justify-content: space-between; align-items: center;
   background: #242626; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px;
   .hist-id { font-size: 13px; font-weight: 600; color: #fff; small { color: #6b7280; margin-left: 6px; } }
   .hist-nums { display: flex; gap: 6px;
     span { width: 28px; height: 28px; border-radius: 50%; background: #333; display: grid;
-      place-items: center; font-size: 11px; font-weight: 700; color: #2dee88; } } }
+      place-items: center; font-size: 11px; font-weight: 700; color: var(--brand-primary, #2dee88); } } }

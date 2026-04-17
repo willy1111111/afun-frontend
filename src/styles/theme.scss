@@ -2,9 +2,9 @@
 // Extracted from Figma Design System | PAGCOR Licensed Platform
 :root {
   // === Color System ===
-  --color-primary: #2dee88;
+  --color-primary: var(--brand-primary, #2dee88);
   --color-primary-light: #96e974;
-  --color-gradient: linear-gradient(135deg, #2dee88, #96e974);
+  --color-gradient: linear-gradient(135deg, var(--brand-primary, #2dee88), #96e974);
   --color-bg-primary: #111412;
   --color-bg-secondary: #1a1e1b;
   --color-bg-card: #242626;
@@ -13,16 +13,16 @@
   --color-text-primary: #ffffff;
   --color-text-secondary: #9ca3af;
   --color-text-disabled: #4b5563;
-  --color-text-amount: #2dee88;
+  --color-text-amount: var(--brand-primary, #2dee88);
   --color-success: #22c55e;
   --color-error: #ef4444;
   --color-warning: #f59e0b;
   --color-info: #3b82f6;
   --color-hot: #fc0048;
   --color-border-default: #2a2e2b;
-  --color-border-focus: #2dee88;
+  --color-border-focus: var(--brand-primary, #2dee88);
   --color-overlay: rgba(0, 0, 0, 0.7);
-  --color-nav-active: #2dee88;
+  --color-nav-active: var(--brand-primary, #2dee88);
   --color-nav-inactive: #666666;
   --color-badge-age: #eeb31b;
   --color-social-facebook: #1877f2;

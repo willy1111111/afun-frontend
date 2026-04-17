@@ -2,14 +2,14 @@
 .profile-card { display: flex; align-items: center; gap: 14px; background: #242626; border-radius: 12px; padding: 18px; margin-bottom: 12px; }
 .profile-avatar {
   width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  font-weight: 800; font-size: 20px; color: #111412; background: linear-gradient(135deg, #2dee88, #96e974); flex-shrink: 0;
+  font-weight: 800; font-size: 20px; color: #111412; background: linear-gradient(135deg, var(--brand-primary, #2dee88), #96e974); flex-shrink: 0;
 }
 .profile-name { font-size: 17px; font-weight: 600; }
 .profile-id { font-size: 13px; color: #9ca3af; margin-top: 2px; }
 .profile-balance {
   display: flex; flex-direction: column; background: #1f2420; border-radius: 12px; padding: 16px 18px; margin-bottom: 16px;
   &__label { font-size: 12px; color: #9ca3af; margin-bottom: 6px; }
-  &__amount { font-size: 32px; font-weight: 800; line-height: 1; background: linear-gradient(135deg, #2dee88, #96e974); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  &__amount { font-size: 32px; font-weight: 800; line-height: 1; background: linear-gradient(135deg, var(--brand-primary, #2dee88), #96e974); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
 }
 .profile-actions {
   display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px;

@@ -4,7 +4,7 @@ import './Promo.scss';
 
 const CATS = ['All', 'Welcome', 'Reload', 'Cashback', 'VIP'] as const;
 const PROMOS = [
-  { id: 1, cat: 'Welcome', title: '100% WELCOME BONUS', sub: 'P10,000 + 100 Free Spins', desc: 'Get a 100% match bonus up to P10,000 plus 100 free spins on your first deposit.', grad: 'linear-gradient(135deg,#2dee88 0%,#0b9d4a 100%)', end: 86400 },
+  { id: 1, cat: 'Welcome', title: '100% WELCOME BONUS', sub: 'P10,000 + 100 Free Spins', desc: 'Get a 100% match bonus up to P10,000 plus 100 free spins on your first deposit.', grad: 'linear-gradient(135deg,var(--brand-primary, #2dee88) 0%,#0b9d4a 100%)', end: 86400 },
   { id: 2, cat: 'Reload', title: '50% DAILY RELOAD', sub: 'Up to P5,000', desc: 'Boost your daily deposits with a 50% reload bonus. Available every day!', grad: 'linear-gradient(135deg,#6366f1 0%,#a78bfa 100%)', end: 19200 },
   { id: 3, cat: 'Cashback', title: '10% WEEKLY CASHBACK', sub: 'No Wagering Required', desc: 'Get 10% of your net losses back every week. No rollover needed.', grad: 'linear-gradient(135deg,#f59e0b 0%,#ef4444 100%)', end: 259200 },
   { id: 4, cat: 'VIP', title: 'VIP EXCLUSIVE REBATE', sub: 'Up to 1.2% Rakeback', desc: 'VIP members enjoy up to 1.2% instant rebate on every wager.', grad: 'linear-gradient(135deg,#ec4899 0%,#8b5cf6 100%)', end: 604800 },

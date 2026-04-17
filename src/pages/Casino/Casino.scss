@@ -10,16 +10,16 @@
   scrollbar-width: none; &::-webkit-scrollbar { display: none; }
   .tab { font-size: 14px; font-weight: 600; color: #adb7ba; white-space: nowrap;
     cursor: pointer; padding-bottom: 6px; position: relative; transition: color .2s;
-    &.active { color: #2dee88;
+    &.active { color: var(--brand-primary, #2dee88);
       &::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0;
-        height: 3px; background: #2dee88; border-radius: 2px; } } }
+        height: 3px; background: var(--brand-primary, #2dee88); border-radius: 2px; } } }
 }
 .casino-vendors {
   display: flex; gap: 8px; overflow-x: auto; margin-bottom: 18px;
   scrollbar-width: none; &::-webkit-scrollbar { display: none; }
   .chip { padding: 7px 14px; background: #242626; border-radius: 20px; font-size: 12px;
     font-weight: 600; color: #fff; white-space: nowrap; cursor: pointer; transition: all .2s;
-    &.active { background: linear-gradient(135deg, #2dee88, #96e974); color: #111412; } }
+    &.active { background: linear-gradient(135deg, var(--brand-primary, #2dee88), #96e974); color: #111412; } }
 }
 .casino-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .game-card {
@@ -35,5 +35,5 @@
     padding: 10px; opacity: 0; transition: opacity .25s;
     span { font-size: 12px; font-weight: 700; } }
 }
-.casino-loading { text-align: center; padding: 48px 0; color: #2dee88; font-size: 14px; }
+.casino-loading { text-align: center; padding: 48px 0; color: var(--brand-primary, #2dee88); font-size: 14px; }
 .casino-empty { grid-column: 1/-1; text-align: center; padding: 48px 0; color: #6b7280; font-size: 14px; }

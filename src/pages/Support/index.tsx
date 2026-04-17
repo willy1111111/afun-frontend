@@ -3,7 +3,7 @@ import { ChatIcon, EmailIcon, TelegramIcon, PhoneIcon, SendIcon } from '../../co
 import './Support.scss';
 
 const CONTACTS = [
-  { label: 'Live Chat', icon: ChatIcon, color: '#2dee88', href: '#' },
+  { label: 'Live Chat', icon: ChatIcon, color: 'var(--brand-primary, #2dee88)', href: '#' },
   { label: 'Email', icon: EmailIcon, color: '#6366f1', href: 'mailto:support@afun.com' },
   { label: 'Telegram', icon: TelegramIcon, color: '#29b6f6', href: 'https://t.me/afun_support' },
   { label: 'WhatsApp', icon: PhoneIcon, color: '#25d366', href: 'https://wa.me/afun' },

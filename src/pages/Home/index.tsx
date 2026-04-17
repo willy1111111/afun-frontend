@@ -18,9 +18,9 @@ const buildBanners = (welcomeBonus: string) => [
     amount: '\u20B110,000',
     subtitle: 'Bonus sa Pagpasok',
     terms: 'Min deposit \u20B1500. 20x wagering. T&C apply.',
-    accentColor: '#2dee88',
+    accentColor: 'var(--brand-primary, #2dee88)',
     gradientBg: 'linear-gradient(135deg, #1a3a2a 0%, #0d2818 100%)',
-    accentGradient: 'linear-gradient(135deg, #2dee88, #96e974)',
+    accentGradient: 'linear-gradient(135deg, var(--brand-primary, #2dee88), #96e974)',
     variant: 'welcome' as const,
   },
   {
@@ -38,9 +38,9 @@ const buildBanners = (welcomeBonus: string) => [
     amount: welcomeBonus,
     subtitle: 'Share with friends, earn commission',
     terms: 'Per qualified referral. Unlimited invites. T&C apply.',
-    accentColor: '#2dee88',
+    accentColor: 'var(--brand-primary, #2dee88)',
     gradientBg: 'linear-gradient(135deg, #1e3a5f 0%, #0d1f33 100%)',
-    accentGradient: 'linear-gradient(135deg, #2dee88, #00d4ff)',
+    accentGradient: 'linear-gradient(135deg, var(--brand-primary, #2dee88), #00d4ff)',
     variant: 'invite' as const,
   },
 ];

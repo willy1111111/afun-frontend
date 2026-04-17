@@ -3,13 +3,13 @@
   &__label { font-size: 13px; color: #9ca3af; display: block; margin-bottom: 10px; }
   &__row { display: flex; gap: 10px; margin-bottom: 12px; }
   &__link { flex: 1; background: #242626; border-radius: 8px; padding: 10px 14px; color: #fff; font-size: 14px; }
-  &__copy { background: #2dee88; color: #111; font-weight: 700; border: none; border-radius: 8px; padding: 10px 18px; cursor: pointer; white-space: nowrap; }
+  &__copy { background: var(--brand-primary, #2dee88); color: #111; font-weight: 700; border: none; border-radius: 8px; padding: 10px 18px; cursor: pointer; white-space: nowrap; }
   &__share { display: flex; gap: 8px; }
   &__btn { flex: 1; border: none; border-radius: 8px; padding: 10px; font-weight: 600; font-size: 13px; color: #fff; cursor: pointer;
-    &--wa { background: #25d366; } &--tg { background: #229ed9; } &--copy { background: #2dee88; color: #111; } } }
-.tier { background: linear-gradient(90deg, #2dee88, #96e974); border-radius: 8px; padding: 10px 14px; display: flex; justify-content: space-between; color: #111; font-weight: 700; font-size: 14px; margin-top: 8px;
+    &--wa { background: #25d366; } &--tg { background: #229ed9; } &--copy { background: var(--brand-primary, #2dee88); color: #111; } } }
+.tier { background: linear-gradient(90deg, var(--brand-primary, #2dee88), #96e974); border-radius: 8px; padding: 10px 14px; display: flex; justify-content: space-between; color: #111; font-weight: 700; font-size: 14px; margin-top: 8px;
   &__pct { font-size: 18px; } }
 .inv-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
   &__item { background: #1a1d1a; border-radius: 12px; padding: 14px; text-align: center; }
   &__label { display: block; font-size: 11px; color: #9ca3af; margin-bottom: 6px; }
-  &__val { font-size: 20px; font-weight: 800; color: #2dee88; } }
+  &__val { font-size: 20px; font-weight: 800; color: var(--brand-primary, #2dee88); } }

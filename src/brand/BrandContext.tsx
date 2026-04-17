@@ -18,8 +18,8 @@ export interface BrandConfig {
 }
 
 export const DEFAULT_CONFIG: BrandConfig = {
-  brandName: 'AFUN',
-  logoUrl: '/logo.svg',
+  brandName: 'AFUN Casino',
+  logoUrl: '',
   primaryColor: '#2dee88',
   welcomeBonus: '\u20B1500',
   currencySymbol: '\u20B1',
@@ -52,9 +52,12 @@ export function BrandProvider({ children }: { children: React.ReactNode }) {
       .then(body => {
         if (cancelled) return;
         const d = body?.data || {};
+        // logoUrl: if backend returns an empty/missing value, leave empty so
+        // the Layout falls back to the bundled /logo.svg without attempting a
+        // broken fetch + onError swap (which flashes a broken image).
         const next: BrandConfig = {
           brandName: d.brandName || DEFAULT_CONFIG.brandName,
-          logoUrl: d.logoUrl || d.logo || DEFAULT_CONFIG.logoUrl,
+          logoUrl: d.logoUrl || d.logo || '',
           primaryColor: d.primaryColor || d.themeColor || DEFAULT_CONFIG.primaryColor,
           welcomeBonus: d.welcomeBonus || DEFAULT_CONFIG.welcomeBonus,
           currencySymbol: d.currencySymbol || DEFAULT_CONFIG.currencySymbol,
@@ -74,7 +77,10 @@ export function BrandProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!config.loaded) return;
-    document.title = `${config.brandName} Casino`;
+    // brandName from backend is the full displayed title (e.g. "WJ02 Casino").
+    // Do NOT append a " Casino" suffix here — that double-appends for tenants
+    // whose brandName already contains it.
+    document.title = config.brandName || DEFAULT_CONFIG.brandName;
     document.documentElement.style.setProperty('--brand-primary', config.primaryColor);
   }, [config.loaded, config.brandName, config.primaryColor]);
 

@@ -35,12 +35,12 @@
   }
 
   // Variant-specific decorative tints
-  &--welcome::before { background: #2dee88; opacity: 0.1; }
-  &--welcome::after  { background: #2dee88; opacity: 0.06; }
+  &--welcome::before { background: var(--brand-primary, #2dee88); opacity: 0.1; }
+  &--welcome::after  { background: var(--brand-primary, #2dee88); opacity: 0.06; }
   &--cashback::before { background: #ffd700; opacity: 0.1; }
   &--cashback::after  { background: #a78bfa; opacity: 0.06; }
   &--invite::before { background: #00d4ff; opacity: 0.1; }
-  &--invite::after  { background: #2dee88; opacity: 0.06; }
+  &--invite::after  { background: var(--brand-primary, #2dee88); opacity: 0.06; }
 
   &__content {
     display: flex;
@@ -116,7 +116,7 @@
   }
 
   &__amount {
-    color: #2dee88;
+    color: var(--brand-primary, #2dee88);
     font-weight: 600;
   }
 }
@@ -135,8 +135,8 @@
   display: flex; gap: 24px; overflow-x: auto; margin-bottom: 20px; padding-bottom: 8px; scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
   &__item { font-size: 15px; font-weight: 600; color: #9ca3af; white-space: nowrap; cursor: pointer; padding-bottom: 8px; position: relative; transition: color .2s;
-    &:hover, &.active { color: #2dee88; }
-    &.active::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: #2dee88; border-radius: 2px; } } }
+    &:hover, &.active { color: var(--brand-primary, #2dee88); }
+    &.active::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: var(--brand-primary, #2dee88); border-radius: 2px; } } }
 .games {
   display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 32px;
   &__card { background: #242626; border-radius: 12px; overflow: hidden; position: relative; aspect-ratio: 1; cursor: pointer; transition: .2s;

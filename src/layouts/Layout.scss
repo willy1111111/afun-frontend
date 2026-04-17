@@ -32,7 +32,7 @@
     transition: color 0.2s;
 
     &:hover {
-      color: #2dee88;
+      color: var(--brand-primary, #2dee88);
     }
   }
 }

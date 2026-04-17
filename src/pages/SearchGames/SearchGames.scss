@@ -24,7 +24,7 @@
 .sg-tab {
   padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;
   color: #fff; white-space: nowrap; cursor: pointer; border: 1px solid #333; transition: .2s;
-  &.active { background: linear-gradient(135deg, #2dee88, #96e974); color: #111412; border-color: transparent; }
+  &.active { background: linear-gradient(135deg, var(--brand-primary, #2dee88), #96e974); color: #111412; border-color: transparent; }
 }
 .sg-count { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
 .sg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -38,7 +38,7 @@
   position: absolute; top: 6px; left: 6px; padding: 2px 8px; border-radius: 4px;
   font-size: 9px; font-weight: 800; color: #fff;
   &.hot { background: #fc0048; }
-  &.new { background: #2dee88; color: #111412; }
+  &.new { background: var(--brand-primary, #2dee88); color: #111412; }
 }
 .sg-vendor {
   position: absolute; top: 6px; right: 6px; padding: 3px 7px; border-radius: 10px;
@@ -52,7 +52,7 @@
 .sg-empty { grid-column: 1/-1; text-align: center; padding: 48px 0; color: #6b7280; font-size: 14px; }
 .sg-more {
   display: block; width: 100%; margin-top: 16px; padding: 14px; border-radius: 24px;
-  background: transparent; border: 1.5px solid #2dee88; color: #2dee88;
+  background: transparent; border: 1.5px solid var(--brand-primary, #2dee88); color: var(--brand-primary, #2dee88);
   font-size: 14px; font-weight: 700; cursor: pointer; transition: .2s;
   &:hover { background: rgba(45,238,136,.08); }
   &:disabled { opacity: .5; cursor: default; }

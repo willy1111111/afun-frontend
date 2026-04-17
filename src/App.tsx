@@ -41,7 +41,7 @@ const SlotVisual = lazy(() => import('./pages/SlotVisual'));
 const ResponsibleGaming = lazy(() => import('./pages/ResponsibleGaming'));
 const Terms = lazy(() => import('./pages/Terms'));
 
-const Loading = () => <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', color: '#2dee88' }}>Loading...</div>;
+const Loading = () => <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', color: 'var(--brand-primary, #2dee88)' }}>Loading...</div>;
 
 export default function App() {
   return (

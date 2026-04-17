@@ -4,25 +4,25 @@
   &__back { font-size: 22px; cursor: pointer; color: #fff; }
   &__balance { background: linear-gradient(135deg, #1a3a2a, #1e4d35); border-radius: 12px; padding: 20px; margin-bottom: 24px; }
   &__balance-label { display: block; font-size: 13px; color: #9ca3af; margin-bottom: 8px; }
-  &__balance-amount { font-size: 32px; font-weight: 800; color: #2dee88; }
+  &__balance-amount { font-size: 32px; font-weight: 800; color: var(--brand-primary, #2dee88); }
   &__section { font-size: 14px; font-weight: 600; color: #fff; margin: 0 0 12px; }
   &__methods { display: flex; gap: 10px; overflow-x: auto; margin-bottom: 24px; scrollbar-width: none;
     &::-webkit-scrollbar { display: none; } }
   &__method { min-width: 80px; background: #242626; border-radius: 12px; padding: 14px 10px; display: flex; flex-direction: column;
     align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #9ca3af; cursor: pointer; border: 2px solid transparent; transition: .2s;
-    &.active { border-color: #2dee88; color: #fff; } }
+    &.active { border-color: var(--brand-primary, #2dee88); color: #fff; } }
   &__method-icon { font-size: 22px; }
   &__amounts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 24px; }
   &__amt { background: #242626; border: none; border-radius: 24px; padding: 12px; font-size: 14px; font-weight: 700; color: #fff;
     cursor: pointer; transition: .2s;
-    &.active { background: #2dee88; color: #111412; } }
+    &.active { background: var(--brand-primary, #2dee88); color: #111412; } }
   &__input-wrap { display: flex; align-items: center; background: #242626; border-radius: 12px; padding: 16px; gap: 4px; margin-bottom: 6px; }
-  &__peso { font-size: 20px; font-weight: 700; color: #2dee88; }
+  &__peso { font-size: 20px; font-weight: 700; color: var(--brand-primary, #2dee88); }
   &__input { flex: 1; background: none; border: none; outline: none; font-size: 20px; font-weight: 700; color: #fff;
     &::placeholder { color: #555; } }
   &__hint { display: block; font-size: 12px; color: #9ca3af; margin-bottom: 24px; }
   &__submit { width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; color: #111412; cursor: pointer;
-    background: linear-gradient(135deg, #2dee88, #96e974); transition: .2s;
+    background: linear-gradient(135deg, var(--brand-primary, #2dee88), #96e974); transition: .2s;
     &:disabled { opacity: .4; cursor: not-allowed; } }
   &__info { margin-top: 24px; display: flex; flex-direction: column; gap: 14px; background: #242626; border-radius: 12px; padding: 20px;
     div { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #9ca3af; } }

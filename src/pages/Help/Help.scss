@@ -11,10 +11,10 @@
 .help-cat {
   background: #242626; border-radius: 12px; padding: 16px; cursor: pointer;
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px; transition: .2s;
-  &:hover, &.open { border: 1px solid #2dee88; }
+  &:hover, &.open { border: 1px solid var(--brand-primary, #2dee88); }
   border: 1px solid transparent;
   .cat-icon { font-size: 22px; }
-  .arrow { margin-left: auto; font-size: 10px; color: #2dee88; }
+  .arrow { margin-left: auto; font-size: 10px; color: var(--brand-primary, #2dee88); }
 }
 .faq-list {
   width: 100%; list-style: none; padding: 8px 0 0; margin: 0;

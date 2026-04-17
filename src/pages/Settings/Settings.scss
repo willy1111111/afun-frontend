@@ -13,7 +13,7 @@
 .stg-arrow { color: #6b7280; font-size: 22px; font-weight: 300; }
 .stg-toggle {
   width: 44px; height: 24px; border-radius: 12px; background: #3a3d3a; position: relative; cursor: pointer; transition: background .2s; flex-shrink: 0;
-  &.on { background: #2dee88; }
+  &.on { background: var(--brand-primary, #2dee88); }
   &__dot { width: 20px; height: 20px; border-radius: 50%; background: #fff; position: absolute; top: 2px; left: 2px; transition: transform .2s; }
   &.on .stg-toggle__dot { transform: translateX(20px); }
 }

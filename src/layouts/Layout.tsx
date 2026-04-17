@@ -23,11 +23,12 @@ export default function Layout() {
       {/* Header */}
       <header className="afun-header">
         <div className="afun-header__logo" onClick={() => nav('/')}>
+          {/* If the tenant didn't set a logoUrl we use the bundled default
+              directly — no broken-image flash, no onError swap dance. */}
           <img
             src={brand.logoUrl || '/logo.svg'}
             alt={brand.brandName}
             height="32"
-            onError={(e) => { (e.target as HTMLImageElement).src = '/logo.svg'; }}
           />
         </div>
         <button className="afun-header__search" onClick={() => nav('/search')} aria-label="Search">

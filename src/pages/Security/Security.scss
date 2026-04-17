@@ -17,11 +17,11 @@
 .sec-meta { color: #9ca3af; font-size: 13px; display: flex; align-items: center; }
 .sec-toggle {
   width: 44px; height: 24px; border-radius: 12px; background: #3a3d3a; position: relative; cursor: pointer; transition: background .2s;
-  &.on { background: #2dee88; }
+  &.on { background: var(--brand-primary, #2dee88); }
   &__dot { width: 20px; height: 20px; border-radius: 50%; background: #fff; position: absolute; top: 2px; left: 2px; transition: transform .2s; }
   &.on .sec-toggle__dot { transform: translateX(20px); }
 }
 .sec-badge {
-  font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 20px; border: 1px solid #2dee88; color: #2dee88;
+  font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 20px; border: 1px solid var(--brand-primary, #2dee88); color: var(--brand-primary, #2dee88);
   &.not { border-color: #6b7280; color: #6b7280; }
 }
