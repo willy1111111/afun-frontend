@@ -1,6 +1,7 @@
 import React from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { HomeIcon, CasinoIcon, SportsIcon, PromoIcon, AccountIcon } from '../components/Icons';
+import { useBrand } from '../brand/BrandContext';
 import './Layout.scss';
 
 const NAV_ITEMS = [
@@ -15,13 +16,19 @@ export default function Layout() {
   const nav = useNavigate();
   const loc = useLocation();
   const token = localStorage.getItem('afun_token');
+  const brand = useBrand();
 
   return (
     <div className="afun-layout">
       {/* Header */}
       <header className="afun-header">
         <div className="afun-header__logo" onClick={() => nav('/')}>
-          <img src="/logo.svg" alt="WJ AFUN" height="32" />
+          <img
+            src={brand.logoUrl || '/logo.svg'}
+            alt={brand.brandName}
+            height="32"
+            onError={(e) => { (e.target as HTMLImageElement).src = '/logo.svg'; }}
+          />
         </div>
         <button className="afun-header__search" onClick={() => nav('/search')} aria-label="Search">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -49,7 +56,7 @@ export default function Layout() {
       {/* PAGCOR Compliance Footer */}
       <footer className="afun-footer">
         <div>Licensed by PAGCOR | 21+ Only | Play Responsibly</div>
-        <div>&copy; 2026 AFUN. All rights reserved.</div>
+        <div>&copy; 2026 {brand.brandName}. All rights reserved.</div>
       </footer>
 
       {/* Bottom Navigation */}

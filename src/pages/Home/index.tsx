@@ -1,15 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../apis/services';
 import { SkeletonGrid } from '../../components/Skeleton';
 import { DepositIcon, WithdrawIcon, VIPIcon, InviteIcon } from '../../components/Icons';
+import { useBrand } from '../../brand/BrandContext';
 import './Home.scss';
 
 interface Game { id: number; gameId: any; gameName: string; logo: string; platformName: string; platformNo: string }
 interface Platform { id: number; name: string; logo: string; platformName?: string; platformNo?: string }
 interface GameType { typeId: number; typeNo: string; typeName: string }
 
-const BANNERS = [
+// Banner templates — `amount` is filled in at render time from the tenant's
+// white-label config so the welcome bonus + invite reward reflect the brand.
+const buildBanners = (welcomeBonus: string) => [
   {
     headline: 'Welcome Bonus',
     amount: '\u20B110,000',
@@ -32,7 +35,7 @@ const BANNERS = [
   },
   {
     headline: 'Invite & Earn',
-    amount: '\u20B1500',
+    amount: welcomeBonus,
     subtitle: 'Share with friends, earn commission',
     terms: 'Per qualified referral. Unlimited invites. T&C apply.',
     accentColor: '#2dee88',
@@ -74,6 +77,8 @@ const LIVE_WINNERS = [
 
 export default function Home() {
   const navigate = useNavigate();
+  const brand = useBrand();
+  const BANNERS = useMemo(() => buildBanners(brand.welcomeBonus), [brand.welcomeBonus]);
   const [games, setGames] = useState<Game[]>([]);
   const [platforms, setPlatforms] = useState<Platform[]>([]);
   const [gameTypes, setGameTypes] = useState<GameType[]>(FALLBACK_TYPES);
