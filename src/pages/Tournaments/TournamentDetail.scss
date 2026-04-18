@@ -90,4 +90,116 @@
     display: flex;
     flex-direction: column;
   }
+
+  /* V11 P1 Step 3 — Ended state banner, chip, rules, prize breakdown,
+     claim + no-prize CTAs. */
+
+  &__ended-banner {
+    padding: 10px 14px;
+    border-radius: var(--radius-md, 10px);
+    background: rgba(99, 102, 241, 0.08);
+    border: 1px solid rgba(99, 102, 241, 0.25);
+    color: var(--text-primary, #1a1a1a);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  &__ended-chip {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(107, 114, 128, 0.15);
+    color: var(--text-secondary, #6b7280);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  &__rules {
+    background: var(--bg-card, #ffffff);
+    border: 1px solid var(--border-default, #e5e7eb);
+    border-radius: var(--radius-lg, 12px);
+    padding: 14px 16px;
+  }
+
+  &__rules-grid {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: 16px;
+    row-gap: 6px;
+    margin: 8px 0 0;
+    font-size: 13px;
+
+    dt {
+      color: var(--text-tertiary, #6b7280);
+      font-weight: 500;
+    }
+    dd {
+      margin: 0;
+      color: var(--text-primary, #1a1a1a);
+      font-weight: 600;
+    }
+  }
+
+  &__prizes {
+    background: var(--bg-card, #ffffff);
+    border: 1px solid var(--border-default, #e5e7eb);
+    border-radius: var(--radius-lg, 12px);
+    padding: 14px 16px;
+  }
+
+  &__prize-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 8px;
+  }
+
+  &__prize-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 12px;
+    border-radius: var(--radius-md, 10px);
+    border: 1px solid var(--border-default, #e5e7eb);
+    font-size: 13px;
+
+    &--top {
+      border-color: rgba(255, 209, 102, 0.5);
+      background: rgba(255, 209, 102, 0.06);
+    }
+  }
+
+  &__prize-rank {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    font-weight: 600;
+  }
+
+  &__prize-amount {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--brand-primary, #FF6B35);
+  }
+
+  &__claim {
+    border-color: rgba(22, 163, 74, 0.35);
+    background: rgba(22, 163, 74, 0.04);
+  }
+
+  &__claim-ok {
+    font-size: 12px;
+    color: #166534;
+    background: rgba(22, 163, 74, 0.08);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+
+  &__noprize {
+    border-color: rgba(107, 114, 128, 0.35);
+    background: rgba(107, 114, 128, 0.04);
+  }
 }
