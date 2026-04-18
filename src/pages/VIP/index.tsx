@@ -130,12 +130,25 @@ export default function VIP() {
   const brand = useBrand();
   const cur = brand.currencySymbol;
 
-  const infoReq = useFetch<VipInfoPayload>('/activity/wap/vip/info');
+  // BE BT-05 routes these three paths as POST-only (see
+  // rustbc-activity/src/routes/routes_vip.rs). Calling them with the
+  // useFetch default (GET) returns 405 and the whole page falls into
+  // the "Couldn't load VIP" error state. We pass method:'POST' with an
+  // empty JSON body so axum's `Json<T>` extractor parses successfully
+  // (VipReceiveHistoryReq's fields are all Option<> so `{}` is valid).
+  // The other two handlers ignore the body but still need Content-Type:
+  // application/json, which the shared api.post helper sets.
+  const infoReq = useFetch<VipInfoPayload>(
+    '/activity/wap/vip/info',
+    { method: 'POST', body: {} },
+  );
   const ladderReq = useFetch<VipLevelConfig[] | { list?: VipLevelConfig[] }>(
     '/activity/wap/vip/level/config/list',
+    { method: 'POST', body: {} },
   );
   const historyReq = useFetch<VipHistoryItem[] | { list?: VipHistoryItem[] }>(
     '/activity/wap/vip/receive/history',
+    { method: 'POST', body: {} },
   );
 
   const [claimStates, setClaimStates] = useState<Record<string, 'pending' | 'claimed' | 'error'>>({});
