@@ -1,14 +1,19 @@
 /**
- * V11 P2 Step 1 · `cumulative` adapter — real BE.
+ * V11 P2 Step 1 · `cumulative` adapter — real BE with honest empty-state.
  *
- * BE (auth-gated):
+ * BE (auth-gated)
  *   GET /activity/wap/cumulative/getCumulativeDepositConfig → tier config
  *   GET /activity/wap/cumulative/currentAward               → user's
- *        current-window accrual + next-tier hint
+ *        current-window accrual + next-tier hint + award id
  *   GET /activity/wap/cumulative/gainAward/{id}             → claim
  *
- * Config shape (BE service): `{ configs: [{ deposit_amount, gift_amount,
- * times, multiple_num, ... }] }` measured in cents.
+ * Config shape: `{ configs: [{ deposit_amount, gift_amount, times,
+ *                   multiple_num, ... }] }` measured in cents.
+ *
+ * Honest mode (per user feedback 2026-04-19): when both BE endpoints
+ * return `data: null` while the caller IS authenticated we now lock the
+ * page with a "not configured" state rather than painting the curated
+ * defaults on top.
  */
 
 import type { PromoAdapter, PromoPageData, PromoTier } from '../../../components/promo';
@@ -32,16 +37,12 @@ interface CumulativeConfigResp {
 }
 
 interface CumulativeCurrentResp {
-  /** Accrued deposit this window, in cents. */
   currentDeposit?: number;
   current_deposit?: number;
-  /** Next tier threshold. */
   nextThreshold?: number;
   next_threshold?: number;
-  /** Available reward id (pass to gainAward/{id}). */
   awardId?: number | null;
   award_id?: number | null;
-  /** Already-claimed tier ids to paint `highlighted`. */
   claimedIds?: number[];
   claimed_ids?: number[];
 }
@@ -59,6 +60,14 @@ function pick<T>(...vs: (T | undefined | null)[]): T | undefined {
   return undefined;
 }
 
+function previewTiers(): PromoTier[] {
+  return [
+    { condition: 'Cumulative deposit ₱500+',   reward: '₱50 bonus' },
+    { condition: 'Cumulative deposit ₱1,000+', reward: '₱120 bonus' },
+    { condition: 'Cumulative deposit ₱2,000+', reward: '₱300 bonus', highlighted: true },
+  ];
+}
+
 function tierRow(t: CumulativeTier, claimed: Set<number>): PromoTier {
   const min = pick(t.deposit_amount, t.depositAmount) ?? 0;
   const gift = pick(t.gift_amount, t.giftAmount);
@@ -73,7 +82,7 @@ function tierRow(t: CumulativeTier, claimed: Set<number>): PromoTier {
   };
 }
 
-function defaultData(): PromoPageData {
+function baseShell(): PromoPageData {
   return {
     activityKey: 'cumulative',
     hero: {
@@ -82,19 +91,9 @@ function defaultData(): PromoPageData {
       periodLabel: 'Accrual resets weekly',
       badge: 'Loyalty',
     },
-    progress: {
-      status: 'eligible',
-      progressLabel: 'Sign in to track your accrual',
-    },
-    cta: {
-      label: 'Deposit now',
-      action: 'deposit',
-    },
-    tiers: [
-      { condition: 'Cumulative deposit ₱500+',   reward: '₱50 bonus' },
-      { condition: 'Cumulative deposit ₱1,000+', reward: '₱120 bonus' },
-      { condition: 'Cumulative deposit ₱2,000+', reward: '₱300 bonus', highlighted: true },
-    ],
+    progress: { status: 'eligible' },
+    cta: { label: 'Deposit now', action: 'deposit' },
+    tiers: previewTiers(),
     rules: [
       {
         q: 'How does accrual work?',
@@ -117,9 +116,26 @@ function defaultData(): PromoPageData {
   };
 }
 
+/**
+ * BE envelope sometimes returns `data: null` on success (the handler
+ * ran but there was nothing to report). This helper returns the inner
+ * payload only when it's actually a non-null, non-empty shape.
+ */
+function extractData<T = any>(resp: unknown): T | null {
+  if (!resp) return null;
+  const envelope = resp as any;
+  const raw = envelope?.data ?? envelope;
+  if (raw == null) return null;
+  if (typeof raw === 'object' && Object.keys(raw as object).length === 0) return null;
+  return raw as T;
+}
+
 async function buildData(): Promise<PromoPageData> {
-  const base = defaultData();
-  const token = typeof window !== 'undefined' ? window.localStorage.getItem('afun_token') : null;
+  const base = baseShell();
+  const token =
+    typeof window !== 'undefined' ? window.localStorage.getItem('afun_token') : null;
+
+  // ── Un-authenticated ──
   if (!token) {
     return {
       ...base,
@@ -139,51 +155,86 @@ async function buildData(): Promise<PromoPageData> {
     api.get<any>('/activity/wap/cumulative/currentAward'),
   ]);
 
-  let claimedIds = new Set<number>();
-  if (currR.status === 'fulfilled') {
-    const raw: CumulativeCurrentResp = (currR.value as any)?.data ?? currR.value;
-    if (raw && typeof raw === 'object') {
-      const list = pick(raw.claimedIds, raw.claimed_ids) ?? [];
-      claimedIds = new Set(list.map(Number));
+  const cfgData = cfgR.status === 'fulfilled' ? extractData<CumulativeConfigResp>(cfgR.value) : null;
+  const currData = currR.status === 'fulfilled' ? extractData<CumulativeCurrentResp>(currR.value) : null;
 
-      const accrued = pick(raw.currentDeposit, raw.current_deposit);
-      const threshold = pick(raw.nextThreshold, raw.next_threshold);
-      const awardId = pick(raw.awardId, raw.award_id);
+  const cfgRows: CumulativeTier[] = Array.isArray(cfgData)
+    ? cfgData
+    : cfgData?.configs ?? cfgData?.list ?? [];
 
-      if (awardId) {
-        base.progress = {
-          status: 'claimable',
-          progressLabel:
-            accrued != null ? `Accrued ${fmtPhp(accrued)} this window` : 'Bonus unlocked',
-        };
-        base.cta = { label: 'Claim bonus', action: 'claim', actionPayload: { id: awardId } };
-      } else if (accrued != null) {
-        base.progress = {
-          status: 'in_progress',
-          progress: threshold ? Math.min(100, Math.round((accrued / threshold) * 100)) : undefined,
-          progressLabel:
-            threshold
-              ? `${fmtPhp(accrued)} / ${fmtPhp(threshold)} to next tier`
-              : `Accrued ${fmtPhp(accrued)} this window`,
-        };
-      }
-    }
+  // ── Honest "not configured" lock state ──
+  // Both endpoints responded OK but contained no actual config nor user
+  // accrual data → the activity is off for this tenant. Don't pretend
+  // otherwise by rendering default tiers with an "ELIGIBLE" badge.
+  if (cfgRows.length === 0 && !currData) {
+    return {
+      ...base,
+      progress: {
+        status: 'locked',
+        lockReason:
+          'Cumulative Deposit Bonus is not configured for this site yet. The tiers below are a preview of the default PH template — live values will appear once operations enables this activity.',
+      },
+      cta: { label: 'Back to promotions', action: 'open' },
+      rules: [
+        {
+          q: 'Why is the activity locked?',
+          a: 'The site operator has not switched this activity on yet. Contact support if you expected it to be live.',
+        },
+        ...base.rules!,
+      ],
+    };
   }
 
-  if (cfgR.status === 'fulfilled') {
-    const raw: CumulativeConfigResp = (cfgR.value as any)?.data ?? cfgR.value;
-    const rows: CumulativeTier[] = Array.isArray(raw)
-      ? raw
-      : raw?.configs ?? raw?.list ?? [];
-    if (rows.length) {
-      base.tiers = rows
-        .slice()
-        .sort((a, b) =>
+  // ── Real-data path ──
+  let claimedIds = new Set<number>();
+  if (currData) {
+    const list = pick(currData.claimedIds, currData.claimed_ids) ?? [];
+    claimedIds = new Set(list.map(Number));
+
+    const accrued = pick(currData.currentDeposit, currData.current_deposit);
+    const threshold = pick(currData.nextThreshold, currData.next_threshold);
+    const awardId = pick(currData.awardId, currData.award_id);
+
+    if (awardId) {
+      base.progress = {
+        status: 'claimable',
+        progressLabel:
+          accrued != null ? `Accrued ${fmtPhp(accrued)} this window` : 'Bonus unlocked',
+      };
+      base.cta = { label: 'Claim bonus', action: 'claim', actionPayload: { id: awardId } };
+    } else if (accrued != null) {
+      base.progress = {
+        status: 'in_progress',
+        progress: threshold ? Math.min(100, Math.round((accrued / threshold) * 100)) : undefined,
+        progressLabel: threshold
+          ? `${fmtPhp(accrued)} / ${fmtPhp(threshold)} to next tier`
+          : `Accrued ${fmtPhp(accrued)} this window`,
+      };
+    } else {
+      base.progress = {
+        status: 'eligible',
+        progressLabel: 'Make a deposit this window to start accruing.',
+      };
+    }
+  } else {
+    // Config exists but user has no accrual yet — set a sensible,
+    // non-misleading progressLabel (never "Sign in …" for a logged-in
+    // user).
+    base.progress = {
+      status: 'eligible',
+      progressLabel: 'Make a deposit this window to start accruing.',
+    };
+  }
+
+  if (cfgRows.length) {
+    base.tiers = cfgRows
+      .slice()
+      .sort(
+        (a, b) =>
           Number(pick(a.deposit_amount, a.depositAmount) ?? 0) -
           Number(pick(b.deposit_amount, b.depositAmount) ?? 0),
-        )
-        .map(r => tierRow(r, claimedIds));
-    }
+      )
+      .map((r) => tierRow(r, claimedIds));
   }
 
   return base;
@@ -199,7 +250,7 @@ export const cumulativeAdapter: PromoAdapter = {
 
   onAction: async (action, payload) => {
     if (action === 'deposit') return { ok: true, redirectTo: '/deposit' };
-    if (action === 'open')    return { ok: true, redirectTo: '/promo' };
+    if (action === 'open') return { ok: true, redirectTo: '/promo' };
     if (action === 'claim') {
       const id = (payload as any)?.id;
       if (id == null) {
