@@ -1,0 +1,93 @@
+.tournament-detail {
+  &__back {
+    appearance: none;
+    background: none;
+    border: none;
+    color: var(--text-secondary, var(--color-text-secondary));
+    font-size: 13px;
+    cursor: pointer;
+    padding: 4px 0;
+    text-align: left;
+    align-self: flex-start;
+
+    &:hover {
+      color: var(--text-primary, var(--color-text-primary));
+    }
+  }
+
+  &__me {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md, 10px);
+    background: rgba(255, 209, 102, 0.12);
+    border: 1px solid rgba(255, 209, 102, 0.3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__me-label {
+    font-size: 11px;
+    color: var(--gold-xp, #FFD166);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+
+  &__me-rank {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--gold-xp, #FFD166);
+  }
+
+  &__me-score {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary, var(--color-text-secondary));
+  }
+
+  &__me-prize {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold-xp, #FFD166);
+  }
+
+  &__optin {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border-radius: var(--radius-lg, 12px);
+    border: 1px dashed rgba(255, 209, 102, 0.35);
+    background: rgba(255, 209, 102, 0.04);
+  }
+
+  &__optin-copy {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-secondary, var(--color-text-secondary));
+  }
+
+  &__error {
+    font-size: 12px;
+    color: var(--danger, #ff6b6b);
+  }
+
+  &__board-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  &__entries {
+    font-size: 11px;
+    color: var(--text-tertiary, var(--color-text-secondary));
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  &__board {
+    display: flex;
+    flex-direction: column;
+  }
+}

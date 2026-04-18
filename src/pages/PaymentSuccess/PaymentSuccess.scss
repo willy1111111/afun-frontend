@@ -1,20 +1,438 @@
-.ps {
-  padding: 40px 16px; max-width: 480px; margin: 0 auto; text-align: center; color: #fff;
-  &__icon { width: 80px; height: 80px; margin: 0 auto 20px; border-radius: 50%; font-size: 40px; line-height: 80px;
-    background: radial-gradient(circle, var(--brand-primary, #2dee88) 60%, #1a3a2a); color: #111412; font-weight: 900; }
-  &__title { font-size: 22px; font-weight: 800; margin: 0 0 4px; }
-  &__sub { font-size: 14px; color: #9ca3af; margin: 0 0 16px; }
-  &__amount { font-size: 36px; font-weight: 800; color: var(--brand-primary, #2dee88); margin: 0 0 28px; }
-  &__details { background: #1a1c1c; border-radius: 14px; padding: 4px 20px; text-align: left; margin-bottom: 28px; }
-  &__row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0;
-    & + & { border-top: 1px solid #2a2c2c; } }
-  &__label { font-size: 13px; color: #9ca3af; small { font-size: 11px; color: #666; } }
-  &__val { font-size: 13px; font-weight: 600; color: #fff; }
-  &__badge { font-size: 12px; font-weight: 600; color: var(--brand-primary, #2dee88); background: rgba(45,238,136,.12);
-    padding: 5px 12px; border-radius: 20px; display: inline-flex; align-items: center; gap: 5px;
-    &::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-primary, #2dee88); } }
-  &__btn { width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700;
-    color: #111412; cursor: pointer; background: linear-gradient(135deg, var(--brand-primary, #2dee88), #96e974); margin-bottom: 12px; }
-  &__link { width: 100%; padding: 14px; border: 2px solid var(--brand-primary, #2dee88); border-radius: 12px; font-size: 14px;
-    font-weight: 600; color: var(--brand-primary, #2dee88); background: transparent; cursor: pointer; }
+/* PaymentSuccess / deposit-success landing page (PRD §11).
+ *
+ * Renders under the app Layout (has AppHeader + BottomNav) so the balance
+ * pill animates in-chrome while this page drives the §11.2 A-E flow:
+ *   A hero success state (icon + balance count-up)
+ *   B rewards card (first-deposit unlock / progress / already counted)
+ *   C primary CTA (Start playing now)
+ *   D secondary CTA (Back to wallet)
+ *   E 3 hand-picked games (no more per §12)
+ *
+ * Gold-gradient reward card mirrors Welcome/Register step 3 visual grammar
+ * so users feel the "reward language" is consistent end-to-end.
+ */
+
+.ps-shell {
+  min-height: 100vh;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-family);
+  padding: 0 0 calc(36px + var(--safe-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* ---------- Guest fallback ---------- */
+
+.ps-shell--guest {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.ps-guest-card {
+  max-width: 360px;
+  width: 100%;
+  background: var(--color-bg-card);
+  border-radius: var(--radius-2xl, 20px);
+  padding: 32px 24px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+
+  &__icon { font-size: 44px; margin-bottom: 14px; }
+  &__title {
+    font-size: 20px; font-weight: 800; margin: 0 0 8px;
+    color: var(--color-text-primary);
+  }
+  &__subtitle {
+    font-size: 14px; line-height: 1.5; color: var(--color-text-secondary);
+    margin: 0 0 24px;
+  }
+}
+
+/* ---------- A. Hero success state ---------- */
+
+.ps-hero {
+  padding: 36px 20px 12px;
+  text-align: center;
+  position: relative;
+}
+
+.ps-check {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  /* Gold glow per §11.2 A. */
+  background: radial-gradient(circle at 50% 50%,
+    rgba(247, 181, 0, 0.32) 0%,
+    transparent 70%);
+
+  /* Inner green check bubble; 400ms scale-in per spec. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 16px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #22C55E, #16A34A);
+    box-shadow:
+      0 6px 18px rgba(34, 197, 94, 0.35),
+      0 0 0 4px rgba(34, 197, 94, 0.12);
+    animation: ps-check-scale 400ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+
+  svg {
+    width: 44px;
+    height: 44px;
+    position: relative;
+    z-index: 1;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 50;
+    stroke-dashoffset: 50;
+    animation: ps-check-draw 400ms 220ms ease-out forwards;
+  }
+}
+
+@keyframes ps-check-scale {
+  0%   { transform: scale(0); opacity: 0; }
+  60%  { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes ps-check-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.ps-title {
+  font-size: 26px;
+  font-weight: 800;
+  margin: 0 0 6px;
+  letter-spacing: -0.01em;
+}
+.ps-subtitle {
+  font-size: 15px;
+  color: var(--color-text-secondary);
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+.ps-ref {
+  font-size: 12px;
+  color: var(--color-text-tertiary, #8b8f98);
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- B. Reward card ---------- */
+
+.ps-reward {
+  margin: 22px 16px 18px;
+  padding: 18px 18px 16px;
+  border-radius: var(--radius-xl, 18px);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg,
+    var(--gold-jackpot, #F7B500) 0%,
+    #F7851F 55%,
+    #EF4444 110%);
+  color: #1a1a1a;
+  box-shadow:
+    0 12px 28px rgba(247, 181, 0, 0.25),
+    0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+
+  &::before, &::after {
+    content: '';
+    position: absolute;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  &::before {
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.35), transparent 70%);
+    top: -40px; right: -20px;
+  }
+  &::after {
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent 70%);
+    bottom: -60px; left: -30px;
+  }
+
+  &__sparkles {
+    position: absolute;
+    top: 10px;
+    left: 14px;
+    font-size: 14px;
+    opacity: 0.7;
+    pointer-events: none;
+    letter-spacing: 2px;
+  }
+
+  &__row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
+
+    & + .ps-reward__row {
+      border-top: 1px dashed rgba(26, 26, 26, 0.2);
+      margin-top: 2px;
+    }
+
+    &--hero {
+      font-size: 17px;
+      font-weight: 800;
+    }
+  }
+
+  &__emoji {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  &__text {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  &__progress {
+    position: relative;
+    z-index: 1;
+    margin-top: 10px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(26, 26, 26, 0.18);
+    overflow: hidden;
+  }
+  &__progress-bar {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #fff, #FFF1C4);
+    border-radius: 999px;
+    transition: width 400ms ease-out;
+  }
+
+  &__list {
+    position: relative;
+    z-index: 1;
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 10px 0 0;
+    border-top: 1px dashed rgba(26, 26, 26, 0.2);
+    font-size: 13px;
+    font-weight: 600;
+
+    > li {
+      padding: 3px 0;
+      padding-left: 14px;
+      position: relative;
+
+      &::before {
+        content: '•';
+        position: absolute;
+        left: 2px;
+        font-weight: 900;
+      }
+    }
+  }
+}
+
+/* ---------- C + D. Actions ---------- */
+
+.ps-actions {
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ps-btn {
+  width: 100%;
+  height: 52px;
+  border-radius: var(--radius-lg, 14px);
+  border: none;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: transform var(--dur-fast, 120ms) ease,
+              box-shadow var(--dur-fast, 120ms) ease,
+              background-color var(--dur-fast, 120ms) ease,
+              filter var(--dur-fast, 120ms) ease;
+
+  &:active { transform: translateY(1px); }
+
+  &--primary {
+    color: #fff;
+    /* §11.2 C: orange, 52px full-width. */
+    background: var(--brand-primary, #FF6B35);
+    box-shadow: 0 10px 22px rgba(255, 107, 53, 0.35);
+
+    &:hover { filter: brightness(1.05); }
+  }
+
+  &--ghost {
+    color: var(--color-text-primary);
+    background: transparent;
+    border: 1.5px solid var(--color-border, rgba(255, 255, 255, 0.12));
+
+    &:hover { background: var(--color-bg-card); }
+  }
+}
+
+/* ---------- E. Recommended games ---------- */
+
+.ps-games {
+  margin-top: 26px;
+  padding: 0 16px;
+}
+.ps-games__title {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+.ps-games__hint {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin: 0 0 12px;
+}
+
+.ps-games__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.ps-game {
+  border: none;
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg, 14px);
+  overflow: hidden;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  position: relative;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: transform var(--dur-fast, 120ms) ease,
+              box-shadow var(--dur-fast, 120ms) ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32),
+                0 0 0 2px var(--brand-primary, #FF6B35);
+  }
+  &:active { transform: translateY(0); }
+}
+
+.ps-game__imgwrap {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: linear-gradient(135deg, #1f2937, #111827);
+  position: relative;
+  overflow: hidden;
+}
+
+.ps-game__badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 1;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #fff;
+  text-transform: uppercase;
+
+  &--hot { background: #EF4444; }
+  &--new { background: #22C55E; }
+}
+
+.ps-game__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ps-game__placeholder {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  opacity: 0.6;
+}
+
+.ps-game__meta { padding: 8px 10px 10px; }
+.ps-game__title {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ps-game__vendor {
+  display: block;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ps-games__skeleton {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+
+  > div {
+    aspect-ratio: 3 / 4.6;
+    border-radius: var(--radius-lg, 14px);
+    background: linear-gradient(90deg,
+      var(--color-bg-card) 0%,
+      rgba(255, 255, 255, 0.04) 50%,
+      var(--color-bg-card) 100%);
+    background-size: 200% 100%;
+    animation: ps-shimmer 1.2s infinite linear;
+  }
+}
+
+@keyframes ps-shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-check::before,
+  .ps-check svg,
+  .ps-games__skeleton > div,
+  .ps-reward__progress-bar {
+    animation: none !important;
+    transition: none !important;
+  }
 }

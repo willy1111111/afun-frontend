@@ -1,0 +1,129 @@
+/* WheelWidget — 8-segment SVG wheel driven by CSS rotation.
+ *
+ * The deliberately high cubic-bezier bounce on `transform` gives the
+ * wheel its casino-slot "settle-and-rebound" feel on landing. When the
+ * user has `prefers-reduced-motion` set, we short-circuit all rotation
+ * and just flash the landing segment instead (see `.no-anim`).
+ */
+
+.wheel {
+  --wheel-size: min(82vw, 360px);
+  --wheel-bg: #1b1035;
+  --wheel-border: #F7B500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0 4px;
+  user-select: none;
+  position: relative;
+}
+
+.wheel__stage {
+  position: relative;
+  width: var(--wheel-size);
+  height: var(--wheel-size);
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 14px 30px rgba(247, 181, 0, 0.18));
+}
+
+.wheel__pointer {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 36px;
+  z-index: 3;
+  color: #FF6B35;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+}
+
+.wheel__svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(0deg);
+  /* Dramatic settle — 4.2s with a slight over-rotation bounce. */
+  transition: transform 4s cubic-bezier(0.2, 0.9, 0.3, 1.05);
+  will-change: transform;
+}
+
+.wheel__svg.no-anim { transition: none; }
+
+.wheel__hub {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFE27A 0%, #F7B500 55%, #b07600 100%);
+  border: 2px solid #FFD166;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.wheel__label {
+  font-size: 13px;
+  font-weight: 700;
+  fill: #1b1035;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.wheel__label--light { fill: #ffffff; }
+
+.wheel__flash {
+  animation: wheelFlash 900ms ease-out 2;
+}
+
+@keyframes wheelFlash {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.6) drop-shadow(0 0 12px #F7B500); }
+}
+
+/* SPIN button — round chunky gold CTA. */
+.wheel__spin {
+  position: relative;
+  appearance: none;
+  border: none;
+  width: 128px;
+  height: 52px;
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #1b1035;
+  background: linear-gradient(180deg, #FFD166 0%, #F7B500 60%, #b47a00 100%);
+  box-shadow: 0 6px 14px rgba(247, 181, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition: transform 120ms ease-out, filter 120ms ease-out;
+}
+
+.wheel__spin:hover:not(:disabled) { filter: brightness(1.05); }
+.wheel__spin:active:not(:disabled) { transform: scale(0.96); }
+.wheel__spin:disabled { filter: grayscale(0.6) opacity(0.6); cursor: not-allowed; }
+
+.wheel__hint {
+  font-size: 12px;
+  color: var(--color-text-muted, #9aa0b5);
+  min-height: 1.2em;
+  text-align: center;
+}
+
+.wheel__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(247, 181, 0, 0.14);
+  color: #F7B500;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel__svg { transition: none !important; }
+}

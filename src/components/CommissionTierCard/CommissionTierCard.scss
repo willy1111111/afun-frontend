@@ -1,0 +1,78 @@
+.com-tier-card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-default);
+  border-radius: 16px;
+  padding: 14px 14px 16px;
+
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+
+  &__title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    letter-spacing: 0.02em;
+  }
+
+  &__hint {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+  }
+
+  &__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 120px;
+    padding: 9px 12px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--brand-primary, #FF6B35), color-mix(in srgb, var(--brand-primary, #FF6B35) 50%, #FFD166));
+    color: #111412;
+    font-weight: 800;
+    transition: width var(--dur-slow) var(--ease-out-quart);
+  }
+
+  &__row--l2 &__bar { background: linear-gradient(90deg, #6366f1, #a78bfa); color: #fff; }
+  &__row--l3 &__bar { background: linear-gradient(90deg, #14b8a6, #0ea5e9); color: #fff; }
+  &__row--l4 &__bar { background: linear-gradient(90deg, #64748b, #334155); color: #fff; }
+  &__row--l5 &__bar { background: linear-gradient(90deg, #475569, #1e293b); color: #fff; }
+
+  &__lv {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    font-weight: 800;
+  }
+
+  &__pct {
+    font-family: var(--font-display, 'Alumni Sans', sans-serif);
+    font-size: 20px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  &__desc {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    padding-left: 4px;
+  }
+}

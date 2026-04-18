@@ -1,0 +1,187 @@
+/* V6 PRD §14.4 — Withdrawal detail page. */
+
+.wd-page {
+  padding: 16px 16px calc(32px + var(--safe-bottom, 0px));
+  max-width: 520px;
+  margin: 0 auto;
+
+  &__hdr {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    h1 {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--color-text-primary, #fff);
+      letter-spacing: -0.01em;
+    }
+  }
+  &__back {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--color-text-primary, #fff);
+    font-size: 18px;
+    cursor: pointer;
+    &:hover { background: rgba(255, 255, 255, 0.08); }
+  }
+
+  &__skel {
+    height: 180px;
+    border-radius: var(--radius-xl, 18px);
+    background: linear-gradient(90deg,
+      var(--color-bg-card, #1a1e1b) 0%,
+      rgba(255, 255, 255, 0.04) 50%,
+      var(--color-bg-card, #1a1e1b) 100%);
+    background-size: 200% 100%;
+    animation: wd-shim 1.2s infinite linear;
+  }
+
+  &__summary {
+    background: var(--color-bg-card, #1a1e1b);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-xl, 18px);
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  &__amount {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--color-text-primary, #fff);
+    font-variant-numeric: tabular-nums;
+  }
+  &__currency {
+    margin-right: 2px;
+    color: var(--color-text-secondary, #9ca3af);
+    font-weight: 700;
+  }
+  &__pill {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    &--submitted  { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; }
+    &--processing { background: rgba(56, 189, 248, 0.16);  color: #7dd3fc; }
+    &--completed  { background: rgba(34, 197, 94, 0.16);   color: #86efac; }
+    &--failed     { background: rgba(239, 68, 68, 0.16);   color: #fca5a5; }
+  }
+
+  &__fail {
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: var(--radius-lg, 14px);
+    padding: 14px 16px;
+    margin-bottom: 14px;
+
+    strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fca5a5;
+      margin-bottom: 4px;
+    }
+    p {
+      margin: 0 0 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--color-text-primary, #fff);
+    }
+  }
+  &__fail-support {
+    background: transparent;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--radius-md, 10px);
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    &:hover { background: rgba(239, 68, 68, 0.1); }
+  }
+
+  &__rows {
+    background: var(--color-bg-card, #1a1e1b);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-xl, 18px);
+    padding: 8px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+  }
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    & + & { border-top: 1px dashed rgba(255, 255, 255, 0.08); }
+  }
+  &__label {
+    font-size: 12px;
+    color: var(--color-text-secondary, #9ca3af);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  &__value {
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+    color: var(--color-text-primary, #fff);
+    max-width: 60%;
+    overflow-wrap: anywhere;
+
+    &--mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    @media (min-width: 420px) {
+      flex-direction: row;
+      > button { flex: 1; }
+    }
+  }
+  &__primary {
+    height: 46px;
+    border-radius: var(--radius-lg, 14px);
+    border: none;
+    background: var(--brand-primary, #FF6B35);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    &:hover { filter: brightness(1.05); }
+  }
+  &__ghost {
+    height: 46px;
+    border-radius: var(--radius-lg, 14px);
+    border: 1.5px solid var(--color-border, rgba(255, 255, 255, 0.12));
+    background: transparent;
+    color: var(--color-text-primary, #fff);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    &:hover { background: rgba(255, 255, 255, 0.04); }
+  }
+}
+
+@keyframes wd-shim {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}

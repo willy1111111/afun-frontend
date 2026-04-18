@@ -1,0 +1,164 @@
+// WalletSheet — composed on top of BottomSheet (spec §6.7)
+.wallet-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 4px 4px 8px;
+
+  &__balance {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px;
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border-default);
+  }
+
+  &__balance-label {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+
+  &__balance-amount {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    line-height: 1.1;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  &__currency {
+    font-size: 22px;
+    color: var(--brand-primary, #FF6B35);
+  }
+
+  &__balance-skeleton {
+    height: 32px;
+    width: 60%;
+    border-radius: 6px;
+    background: linear-gradient(90deg,
+      var(--color-bg-elevated) 0%,
+      var(--color-bg-hover) 50%,
+      var(--color-bg-elevated) 100%);
+    background-size: 200% 100%;
+    animation: ws-shimmer 1.2s linear infinite;
+  }
+
+  &__balance-error {
+    font-size: 12px;
+    color: var(--color-error);
+  }
+
+  &__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  &__action {
+    min-height: 44px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter var(--dur-fast), background var(--dur-fast);
+    border: 1px solid transparent;
+
+    &--primary {
+      background: var(--brand-primary, #FF6B35);
+      color: #fff;
+      border-color: var(--brand-primary, #FF6B35);
+      &:hover { filter: brightness(1.08); }
+      &:active { filter: brightness(0.95); }
+    }
+
+    &--outline {
+      background: transparent;
+      color: var(--color-text-primary);
+      border-color: var(--color-border-default);
+      &:hover { background: var(--color-bg-card); }
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: none;
+    }
+  }
+
+  &__txns-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  &__txns-empty {
+    padding: 24px 0;
+    text-align: center;
+    color: var(--color-text-secondary);
+    font-size: 13px;
+  }
+
+  &__txns-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__txn-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: var(--color-bg-card);
+    border-radius: var(--radius-md);
+  }
+
+  &__txn-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__txn-type {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  &__txn-time {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+  }
+
+  &__txn-amount {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    font-size: 14px;
+
+    &.is-positive { color: var(--win-green, #22C55E); }
+    &.is-negative { color: var(--loss-red, #ef4444); }
+  }
+}
+
+@keyframes ws-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallet-sheet__balance-skeleton { animation: none; }
+}

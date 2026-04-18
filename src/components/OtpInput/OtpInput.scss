@@ -1,0 +1,63 @@
+.otp-input {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  direction: ltr;
+}
+
+.otp-input__box {
+  width: 48px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-card);
+  border: 1.5px solid var(--color-border-default);
+  color: var(--color-text-primary);
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+  outline: none;
+  transition: border-color var(--dur-fast) var(--ease-out-quart),
+    box-shadow var(--dur-fast) var(--ease-out-quart),
+    transform var(--dur-fast) var(--ease-out-quart);
+  font-feature-settings: 'tnum';
+  caret-color: var(--brand-primary, #FF6B35);
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  &:focus {
+    border-color: var(--brand-primary, #FF6B35);
+    box-shadow: 0 0 0 2px rgba(255, 107, 53, 0.25);
+  }
+
+  &--filled {
+    border-color: var(--brand-primary, #FF6B35);
+    background: rgba(255, 107, 53, 0.08);
+  }
+
+  &--error {
+    border-color: var(--color-error);
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+    animation: otp-shake 320ms var(--ease-out-quart);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+}
+
+@keyframes otp-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-3px); }
+}
+
+@media (max-width: 360px) {
+  .otp-input { gap: 6px; }
+  .otp-input__box { width: 42px; height: 52px; font-size: 20px; }
+}

@@ -1,0 +1,44 @@
+.inv-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 14px 10px 12px;
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border-default);
+    border-radius: 14px;
+    text-align: center;
+    transition: border-color var(--dur-fast);
+
+    &:hover { border-color: color-mix(in srgb, var(--brand-primary, #FF6B35) 45%, transparent); }
+  }
+
+  &__label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  &__val {
+    font-family: var(--font-display, 'Alumni Sans', sans-serif);
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  &__trend {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--win-green, #00D26A);
+    font-variant-numeric: tabular-nums;
+  }
+}

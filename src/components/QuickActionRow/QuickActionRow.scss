@@ -1,0 +1,107 @@
+.quick-action-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.quick-action {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 6px 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  // Ensure 44px min tap area on the entire button.
+  min-height: 72px;
+  color: var(--text-primary, var(--color-text-primary));
+  transition: transform var(--dur-sm, 150ms) var(--ease-standard, ease);
+
+  &:hover:not(&--disabled) {
+    transform: translateY(-2px);
+  }
+
+  &:active:not(&--disabled) {
+    // §10 (user list #7): subtle bounce 0.94→1.05→1.0 on tap.
+    animation: quick-action-bounce 180ms var(--ease-bounce, cubic-bezier(0.68, -0.55, 0.265, 1.55));
+    opacity: 0.95;
+  }
+
+  &--disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &__circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--surface-1, var(--color-bg-card));
+    box-shadow: var(--shadow-card, 0 2px 6px rgba(0, 0, 0, 0.35));
+    // tint-aware gradient using data-tint attribute below.
+    transition: box-shadow var(--dur-sm, 150ms) var(--ease-standard, ease);
+
+    svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+    }
+  }
+
+  &__label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary, var(--color-text-secondary));
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  // Tints draw a 2px gradient ring on the circle — cheap way to
+  // differentiate actions without recoloring the glyph stroke.
+  &[data-tint='brand'] .quick-action__circle {
+    background:
+      linear-gradient(var(--surface-1, #181B22), var(--surface-1, #181B22)) padding-box,
+      linear-gradient(135deg, var(--brand-primary, #FF6B35), var(--brand-primary-hover, #FF824F)) border-box;
+    border: 2px solid transparent;
+    color: var(--brand-primary, #FF6B35);
+  }
+
+  &[data-tint='gold'] .quick-action__circle {
+    background:
+      linear-gradient(var(--surface-1, #181B22), var(--surface-1, #181B22)) padding-box,
+      var(--gold-vip-gradient, linear-gradient(135deg, #FFD166, #C98A1C)) border-box;
+    border: 2px solid transparent;
+    color: var(--gold-xp, #FFD166);
+  }
+
+  &[data-tint='blue'] .quick-action__circle {
+    background:
+      linear-gradient(var(--surface-1, #181B22), var(--surface-1, #181B22)) padding-box,
+      linear-gradient(135deg, #3b82f6, #60a5fa) border-box;
+    border: 2px solid transparent;
+    color: #60a5fa;
+  }
+
+  &[data-tint='violet'] .quick-action__circle {
+    background:
+      linear-gradient(var(--surface-1, #181B22), var(--surface-1, #181B22)) padding-box,
+      linear-gradient(135deg, #a78bfa, #7c3aed) border-box;
+    border: 2px solid transparent;
+    color: #a78bfa;
+  }
+}
+
+@keyframes quick-action-bounce {
+  0% { transform: scale(0.94); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1.0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick-action:active:not(.quick-action--disabled) { animation: none; }
+}

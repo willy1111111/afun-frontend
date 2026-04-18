@@ -1,4 +1,5 @@
 import './styles/theme.scss';
+import './i18n'; // bootstrap i18next before any component renders
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';

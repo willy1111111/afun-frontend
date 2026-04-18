@@ -1,0 +1,102 @@
+.casino-hero {
+  appearance: none;
+  border: 0;
+  text-align: left;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "title icon"
+    "count icon"
+    "cta   cta";
+  gap: 4px;
+  padding: 16px;
+  border-radius: 14px;
+  color: #fff;
+  min-height: 120px;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform .18s ease, box-shadow .18s ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(135deg, var(--hero-from, #2dee88) 0%, var(--hero-to, #0b4a2a) 100%);
+    opacity: 0.95;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.22), transparent 55%);
+    pointer-events: none;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  &:active { transform: translateY(0); }
+
+  &__icon {
+    grid-area: icon;
+    font-size: 42px;
+    line-height: 1;
+    opacity: 0.9;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+  }
+
+  &__title {
+    grid-area: title;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+  }
+
+  &__count {
+    grid-area: count;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.88;
+  }
+
+  &__subtitle {
+    grid-area: count;
+    align-self: end;
+    font-size: 11px;
+    opacity: 0.75;
+    margin-top: 2px;
+  }
+
+  &__cta {
+    grid-area: cta;
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.92;
+  }
+
+  // ----- Tone-driven gradients. Keep in sync with CategoryLobby icon set. --
+  &[data-tone="slots"]  { --hero-from: #ff6b35; --hero-to: #8a1a4a; }
+  &[data-tone="live"]   { --hero-from: #e11d48; --hero-to: #4a0f1a; }
+  &[data-tone="table"]  { --hero-from: #22c55e; --hero-to: #0b4a2a; }
+  &[data-tone="fish"]   { --hero-from: #0ea5e9; --hero-to: #0b3a55; }
+  &[data-tone="arcade"] { --hero-from: #a855f7; --hero-to: #3b1063; }
+  &[data-tone="poker"]  { --hero-from: #f59e0b; --hero-to: #5b3300; }
+  &[data-tone="bingo"]  { --hero-from: #ec4899; --hero-to: #5a0f38; }
+}
+
+@media (min-width: 768px) {
+  .casino-hero { min-height: 140px; padding: 20px; }
+  .casino-hero__title { font-size: 22px; }
+}

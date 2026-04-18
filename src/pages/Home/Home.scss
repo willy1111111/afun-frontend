@@ -1,158 +1,878 @@
-.home { padding: 16px; }
-.banner {
-  height: 160px;
-  border-radius: 16px;
-  position: relative;
+// Home page layout — rebuilt for the conversion funnel per PRD §7.
+//
+// Guiding rules:
+//   - First viewport (390×844) holds exactly ONE primary action: register.
+//   - Register CTA is the only full-width orange button above the fold.
+//   - Login is visually secondary (ghost button).
+//   - Promos / banners / game grid live below the fold on purpose.
+//   - Sticky CTA sits above the bottom nav on scroll.
+
+.home {
   display: flex;
-  align-items: center;
-  margin-bottom: 20px;
-  padding: 24px;
-  overflow: hidden;
-  transition: background 0.4s ease;
+  flex-direction: column;
+  gap: 20px;
+  padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 96px);
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
 
-  // Decorative circles via pseudo-elements
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    border-radius: 50%;
+  .money,
+  .amount,
+  .balance,
+  .ticker-row td {
+    font-variant-numeric: tabular-nums;
+  }
+
+  // ===== Hero (PRD §7.2A) ================================================
+  // Uses `min-height` to fill the above-the-fold viewport so register becomes
+  // the unambiguous first action. `dvh` preferred, fallback to vh for browsers
+  // lacking dynamic viewport support.
+  .home-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 14px;
+    padding: 20px 18px 22px;
+    border-radius: 18px;
+    background: linear-gradient(160deg,
+      color-mix(in srgb, var(--brand-primary, #FF6B35) 16%, transparent) 0%,
+      color-mix(in srgb, var(--brand-primary, #FF6B35) 4%, transparent) 55%,
+      transparent 100%);
+    border: 1px solid color-mix(in srgb, var(--brand-primary, #FF6B35) 25%, transparent);
+    // Fill roughly the first viewport above the bottom nav.
+    min-height: calc(100vh - 180px);
+    min-height: calc(100dvh - 180px);
+
+    &__logo-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    &__logo {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    &__brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary, #F2F4F8);
+      letter-spacing: 0.2px;
+    }
+
+    &__title {
+      font-size: 26px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: var(--text-primary, #F2F4F8);
+      margin: 4px 0 0;
+      letter-spacing: -0.2px;
+    }
+
+    &__subtitle {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-secondary, #B8BEC9);
+      margin: 0 0 4px;
+    }
+
+    &__balance {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 4px;
+
+      &-label {
+        font-size: 12px;
+        color: var(--text-tertiary, #8A919C);
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+      }
+
+      &-amount {
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--text-primary, #F2F4F8);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.4px;
+      }
+
+      // PRD §8.2A status-zone variant — slightly bolder surface.
+      &--status {
+        padding: 16px 18px;
+        background: rgba(255, 255, 255, 0.05);
+      }
+    }
+
+    // PRD §8.2A: gold hint banner between balance and primary CTA.
+    // Only renders for logged-in users who haven't made a first deposit.
+    &__bonus-hint {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #F7B500 0%, #FFD166 100%);
+      color: #1a1306;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+      box-shadow: 0 4px 14px -6px rgba(247, 181, 0, 0.55);
+      letter-spacing: 0.1px;
+
+      &-icon {
+        font-size: 15px;
+        line-height: 1;
+      }
+
+      &-text {
+        flex: 1 1 auto;
+      }
+    }
+
+    // Primary CTA — single orange, full-width, dominant on screen.
+    &__cta-primary {
+      appearance: none;
+      border: 0;
+      background: var(--brand-primary, #FF6B35);
+      color: #111;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      padding: 16px 18px;
+      min-height: 56px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--brand-primary, #FF6B35) 70%, transparent);
+      transition: transform 150ms ease, background 150ms ease;
+
+      &:hover { background: var(--brand-primary-hover, #FF824F); }
+      &:active { transform: scale(0.98); }
+    }
+
+    // Secondary CTA — visually weaker than primary (ghost outline).
+    &__cta-secondary {
+      appearance: none;
+      background: transparent;
+      color: var(--text-primary, #F2F4F8);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 16px;
+      min-height: 44px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 150ms ease;
+
+      &:hover { background: rgba(255, 255, 255, 0.06); }
+    }
+
+    &__trust {
+      list-style: none;
+      margin: 6px 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+
+      li {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-secondary, #B8BEC9);
+        padding: 8px 4px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.03);
+        text-align: center;
+        line-height: 1.2;
+
+        span { font-size: 14px; }
+      }
+    }
+  }
+
+  // ===== First-deposit hint row (PRD §8.2C) ==============================
+  // Thin sparkle row between Hero and Tasks. Hidden after first deposit.
+  .home-deposit-hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    margin-top: -8px; // snug under hero
+    border-radius: 10px;
+    background: linear-gradient(90deg,
+      rgba(247, 181, 0, 0.18) 0%,
+      rgba(255, 209, 102, 0.14) 100%);
+    border: 1px solid rgba(247, 181, 0, 0.35);
+    color: #F7B500;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+
+    &__icon { font-size: 14px; line-height: 1; }
+    &__text { flex: 1 1 auto; }
+  }
+
+  // ===== Tasks (PRD §8.2B) ===============================================
+  .home-tasks {
+    &__header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 12px;
+
+      h2 {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-primary, #F2F4F8);
+        margin: 0;
+      }
+      p {
+        font-size: 13px;
+        color: var(--text-secondary, #B8BEC9);
+        margin: 0;
+      }
+    }
+
+    &__list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      counter-reset: none;
+    }
+
+    &__item {
+      position: relative;
+      display: grid;
+      grid-template-columns: 40px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-1, rgba(255, 255, 255, 0.04));
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+
+      // PRD §8.2B: NEXT STEP card is visually privileged.
+      // Gold border + soft gold glow + subtle pulse, entire card clickable.
+      &--current {
+        border-color: #F7B500;
+        background: linear-gradient(135deg,
+          rgba(247, 181, 0, 0.14) 0%,
+          rgba(255, 209, 102, 0.06) 100%);
+        box-shadow: 0 0 0 1px rgba(247, 181, 0, 0.35),
+                    0 8px 22px -10px rgba(247, 181, 0, 0.55);
+        animation: home-tasks-pulse 2.4s ease-in-out infinite;
+      }
+
+      &--clickable {
+        cursor: pointer;
+
+        &:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 0 0 1px rgba(247, 181, 0, 0.5),
+                      0 12px 26px -10px rgba(247, 181, 0, 0.6);
+        }
+        &:active { transform: scale(0.99); }
+        &:focus-visible {
+          outline: 2px solid #F7B500;
+          outline-offset: 2px;
+        }
+      }
+
+      &--done {
+        opacity: 0.65;
+      }
+
+      // Pending cards are visually locked. The disabled CTA already conveys
+      // "not yet"; kill the cursor/hover affordance on the li too.
+      &--pending {
+        opacity: 0.55;
+      }
+    }
+
+    @keyframes home-tasks-pulse {
+      0%, 100% {
+        box-shadow: 0 0 0 1px rgba(247, 181, 0, 0.35),
+                    0 8px 22px -10px rgba(247, 181, 0, 0.4);
+      }
+      50% {
+        box-shadow: 0 0 0 1px rgba(247, 181, 0, 0.55),
+                    0 12px 28px -8px rgba(247, 181, 0, 0.75);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .home-tasks__item--current { animation: none; }
+    }
+
+    &__index {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      font-weight: 800;
+      font-size: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary, #F2F4F8);
+    }
+
+    &__item--current &__index {
+      background: #F7B500;
+      color: #1a1306;
+    }
+
+    &__item--done &__index {
+      background: #2dee88;
+      color: #0f1318;
+    }
+
+    &__body {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    &__title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    &__title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary, #F2F4F8);
+    }
+
+    &__status {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-tertiary, #8A919C);
+
+      &--current {
+        background: linear-gradient(90deg, #F7B500 0%, #FFD166 100%);
+        color: #1a1306;
+        font-weight: 800;
+      }
+      &--done {
+        background: rgba(45, 238, 136, 0.15);
+        color: #2dee88;
+      }
+    }
+
+    &__sub {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-secondary, #B8BEC9);
+      margin: 0;
+    }
+
+    &__cta {
+      appearance: none;
+      border: 0;
+      background: var(--brand-primary, #FF6B35);
+      color: #111;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 14px;
+      min-height: 40px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 150ms ease, transform 150ms ease;
+
+      &:hover { background: var(--brand-primary-hover, #FF824F); }
+      &:disabled {
+        cursor: not-allowed;
+        background: rgba(255, 255, 255, 0.08);
+        color: rgba(255, 255, 255, 0.45);
+      }
+    }
+
+    // NEXT STEP CTA goes gold to match the card outline.
+    &__item--current &__cta {
+      background: linear-gradient(90deg, #F7B500 0%, #FFD166 100%);
+      color: #1a1306;
+      font-weight: 800;
+      &:hover {
+        background: linear-gradient(90deg, #FFC324 0%, #FFDC87 100%);
+      }
+    }
+
+    // Keep task CTA for completed rows hidden (done rows don't render a CTA).
+    &__item--pending &__cta {
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.45);
+    }
+  }
+
+  // ===== Recommended / Starter picks (PRD §7.2C) =========================
+  .home-recommended {
+    &__header {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 10px;
+
+      h2 {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-primary, #F2F4F8);
+        margin: 0;
+      }
+      p {
+        font-size: 12px;
+        color: var(--text-secondary, #B8BEC9);
+        margin: 0;
+      }
+    }
+
+    &__grid {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+
+      @media (max-width: 360px) {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    &__card {
+      appearance: none;
+      border: 0;
+      background: var(--surface-1, rgba(255, 255, 255, 0.04));
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+      overflow: hidden;
+      width: 100%;
+      transition: transform 150ms ease;
+
+      &:active { transform: scale(0.97); }
+    }
+
+    &__media {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: rgba(255, 255, 255, 0.03);
+      overflow: hidden;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    }
+
+    &__placeholder {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      color: rgba(255, 255, 255, 0.2);
+    }
+
+    &__badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      backdrop-filter: blur(4px);
+    }
+
+    &__title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary, #F2F4F8);
+      padding: 8px 8px 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    &__vendor {
+      font-size: 10px;
+      color: var(--text-tertiary, #8A919C);
+      padding: 0 8px 8px;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  // ===== Sticky conversion CTA (PRD §7.2E) ===============================
+  // bottom-nav ~56px + 16px gap → sits above nav, below safe area.
+  .home-sticky-cta {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--bottom-nav-height, 56px) + env(safe-area-inset-bottom, 0px) + 8px);
+    z-index: 90;
+    padding: 0 16px;
     pointer-events: none;
-    opacity: 0.08;
-  }
-  &::before {
-    width: 200px;
-    height: 200px;
-    top: -60px;
-    right: -40px;
-    background: #fff;
-  }
-  &::after {
-    width: 120px;
-    height: 120px;
-    bottom: -30px;
-    right: 60px;
-    background: #fff;
+    display: flex;
+    justify-content: center;
+    animation: home-sticky-in 220ms ease-out;
+
+    &__button {
+      pointer-events: auto;
+      appearance: none;
+      border: 0;
+      background: var(--brand-primary, #FF6B35);
+      color: #111;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 14px 18px;
+      min-height: 52px;
+      border-radius: 999px;
+      cursor: pointer;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.55),
+                  0 0 0 1px color-mix(in srgb, var(--brand-primary, #FF6B35) 40%, transparent);
+      transition: background 150ms ease, transform 150ms ease;
+
+      &:hover { background: var(--brand-primary-hover, #FF824F); }
+      &:active { transform: scale(0.98); }
+    }
   }
 
-  // Variant-specific decorative tints
-  &--welcome::before { background: var(--brand-primary, #2dee88); opacity: 0.1; }
-  &--welcome::after  { background: var(--brand-primary, #2dee88); opacity: 0.06; }
-  &--cashback::before { background: #ffd700; opacity: 0.1; }
-  &--cashback::after  { background: #a78bfa; opacity: 0.06; }
-  &--invite::before { background: #00d4ff; opacity: 0.1; }
-  &--invite::after  { background: var(--brand-primary, #2dee88); opacity: 0.06; }
+  @keyframes home-sticky-in {
+    from { transform: translateY(20px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .home-sticky-cta { animation: none; }
+  }
 
-  &__content {
+  // ===== Legacy sections (kept but demoted below the fold) ===============
+  &__banner {
+    display: block;
+
+    &--below {
+      margin-top: 4px;
+    }
+  }
+
+  &__banner-skeleton {
+    width: 100%;
+    aspect-ratio: 16 / 7;
+    border-radius: var(--radius-xl, 16px);
+    background: linear-gradient(100deg,
+      rgba(255, 255, 255, 0.03) 0%,
+      rgba(255, 255, 255, 0.08) 50%,
+      rgba(255, 255, 255, 0.03) 100%);
+    background-size: 200% 100%;
+    animation: home-shimmer 1.4s linear infinite;
+  }
+
+  &__chips {
+    margin: 0 -16px;
+    padding: 0 16px;
+    overflow: hidden;
+  }
+
+  &__ticker { display: block; }
+
+  &__grid { scroll-margin-top: 72px; }
+
+  &__error-banner {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: var(--text-primary, #F2F4F8);
+    padding: 10px 14px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+
+    button {
+      background: var(--loss-red, #EF4444);
+      color: #fff;
+      border: 0;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      cursor: pointer;
+      min-height: 32px;
+    }
+  }
+
+  &__section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+
+    h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary, var(--color-text-primary));
+      margin: 0;
+    }
+  }
+
+  &__section-more {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: var(--brand-primary, #FF6B35);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 6px 4px;
+    min-height: 32px;
+
+    &:hover { color: var(--brand-primary-hover, #FF824F); }
+  }
+
+  &__promos-skeleton {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+
+    div {
+      height: 160px;
+      border-radius: var(--radius-lg, 12px);
+      background: linear-gradient(100deg,
+        rgba(255, 255, 255, 0.03) 0%,
+        rgba(255, 255, 255, 0.08) 50%,
+        rgba(255, 255, 255, 0.03) 100%);
+      background-size: 200% 100%;
+      animation: home-shimmer 1.4s linear infinite;
+    }
+  }
+
+  &__preview {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  }
+
+  &__preview-hero {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    max-height: 320px;
+    border-radius: var(--radius-lg, 12px);
+    overflow: hidden;
+    background: var(--surface-1, var(--color-bg-card));
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  }
+
+  &__preview-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__preview-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary, var(--color-text-primary));
+  }
+
+  &__preview-vendor {
+    font-size: 12px;
+    color: var(--text-tertiary, var(--color-text-secondary));
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  &__preview-cta {
+    appearance: none;
+    border: 0;
+    background: var(--brand-primary, #FF6B35);
+    color: #111;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 14px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    min-height: 48px;
+    transition: background var(--dur-sm, 150ms) var(--ease-standard, ease);
+
+    &:hover { background: var(--brand-primary-hover, #FF824F); }
+  }
+}
+
+@keyframes home-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home__banner-skeleton,
+  .home__promos-skeleton div {
+    animation: none;
+  }
+}
+
+#home-below-fold-sentinel {
+  height: 1px;
+  width: 100%;
+  pointer-events: none;
+}
+
+.home__rg-footer {
+  text-align: center;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  padding: 12px 8px 4px;
+  opacity: 0.75;
+  button { background: none; border: 0; color: var(--color-primary); font-size: 11px; cursor: pointer; padding: 0; text-decoration: underline; }
+}
+
+/* Retention-polish PRD §6.3 — Hero retention subtitle. Sits under the
+   title for firstPlayed users only; keeps the line short and centered
+   so it reads as a quick state label, not a paragraph. */
+.home-hero__retention-sub {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-text-secondary, #9ca3af);
+  margin: 2px 0 10px;
+  max-width: 340px;
+}
+
+/* -----------------------------------------------------------------------
+   Retention PRD §7.3.C — retention cards row.
+   Replaces the new-player checklist for firstPlayed=true users. Same
+   slot on the page so the page rhythm (Hero → action strip →
+   recommended games) doesn't shift. Three cards, each fully keyboard-
+   and click-accessible.
+   ----------------------------------------------------------------------- */
+
+.home-retention {
+  padding: 0 16px;
+  margin-top: 16px;
+
+  &__header {
+    margin-bottom: 10px;
+    h2 {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 2px;
+      color: var(--color-text-primary, #fff);
+      letter-spacing: -0.01em;
+    }
+    p {
+      font-size: 12px;
+      color: var(--color-text-secondary, #9ca3af);
+      margin: 0;
+    }
+  }
+
+  &__grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+
+    @media (max-width: 360px) {
+      /* Narrow phones: drop to 1fr + horizontal scroll avoided by
+         stacking. Keeps each card legible. */
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__card {
+    position: relative;
+    background: var(--color-bg-card, #1a1e1b);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-lg, 14px);
+    padding: 14px 12px 12px;
     display: flex;
     flex-direction: column;
     gap: 4px;
-    z-index: 1;
-    max-width: 75%;
+    cursor: pointer;
+    transition: transform 120ms ease, box-shadow 120ms ease,
+                border-color 120ms ease;
+    outline: none;
+
+    &:hover,
+    &:focus-visible {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      border-color: var(--brand-primary, #FF6B35);
+    }
+    &:active { transform: translateY(0); }
+
+    /* Per-card accent — gold for reward, red for streak, primary for play.
+       Small left stripe via box-shadow inset so the card still reads as a
+       unit at a glance. */
+    /* Retention-polish PRD §7.3 — accent colors:
+         reward = gold (immediate value)
+         play   = green (most-actionable business outcome)
+         streak = red-orange (motivational / heat) */
+    &--reward { box-shadow: inset 3px 0 0 0 rgba(247, 181, 0, 0.85); }
+    &--play   { box-shadow: inset 3px 0 0 0 rgba(34, 197, 94, 0.9);  }
+    &--streak { box-shadow: inset 3px 0 0 0 rgba(249, 115, 22, 0.9); }
   }
 
-  &__headline {
-    font-size: 24px;
-    font-weight: 700;
-    color: #fff;
-    line-height: 1.2;
+  &__icon {
+    font-size: 22px;
+    line-height: 1;
   }
-
-  &__amount {
-    font-size: 32px;
+  &__title {
+    font-size: 13px;
     font-weight: 800;
-    line-height: 1.1;
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--color-text-primary, #fff);
+    letter-spacing: -0.01em;
   }
-
-  &__subtitle {
-    font-size: 14px;
-    font-weight: 500;
-    color: #9ca3af;
-    margin-top: 2px;
-  }
-
-  &__terms {
-    font-size: 10px;
-    color: rgba(255, 255, 255, 0.35);
-    margin-top: 4px;
-    line-height: 1.3;
-  }
-
-  &__dots {
-    position: absolute;
-    bottom: 14px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 8px;
-    z-index: 1;
+  &__sub {
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--color-text-secondary, #9ca3af);
   }
 }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.4); cursor: pointer; transition: .3s;
-  &.active { background: #fff; width: 24px; border-radius: 4px; } }
-.live-winners {
-  overflow: hidden;
-  height: 32px;
-  background: #1a1e1b;
-  border-radius: 8px;
-  margin-bottom: 20px;
-  display: flex;
-  align-items: center;
-
-  &__track {
-    display: flex;
-    animation: scroll-left 30s linear infinite;
-    will-change: transform;
-  }
-
-  &__item {
-    white-space: nowrap;
-    padding: 0 24px;
-    font-size: 12px;
-    color: #9ca3af;
-    line-height: 32px;
-  }
-
-  &__amount {
-    color: var(--brand-primary, #2dee88);
-    font-weight: 600;
-  }
-}
-
-@keyframes scroll-left {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-.actions {
-  display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 24px;
-  &__card { background: #242626; border-radius: 12px; padding: 16px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; transition: .2s;
-    &:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(45,238,136,.2); } }
-  &__icon { font-size: 24px; }
-  &__label { font-size: 11px; font-weight: 600; color: #fff; text-align: center; } }
-.tabs {
-  display: flex; gap: 24px; overflow-x: auto; margin-bottom: 20px; padding-bottom: 8px; scrollbar-width: none;
-  &::-webkit-scrollbar { display: none; }
-  &__item { font-size: 15px; font-weight: 600; color: #9ca3af; white-space: nowrap; cursor: pointer; padding-bottom: 8px; position: relative; transition: color .2s;
-    &:hover, &.active { color: var(--brand-primary, #2dee88); }
-    &.active::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: var(--brand-primary, #2dee88); border-radius: 2px; } } }
-.games {
-  display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 32px;
-  &__card { background: #242626; border-radius: 12px; overflow: hidden; position: relative; aspect-ratio: 1; cursor: pointer; transition: .2s;
-    &:hover { transform: translateY(-4px); box-shadow: 0 8px 16px rgba(45,238,136,.2); } }
-  &__img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  &__vendor { position: absolute; top: 8px; right: 8px; background: rgba(17,20,18,.8); padding: 4px 8px; border-radius: 20px; font-size: 9px; font-weight: 600; color: #9ca3af; backdrop-filter: blur(4px); }
-  &__info { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(17,20,18,.95), transparent); padding: 32px 10px 10px; }
-  &__name { font-size: 12px; font-weight: 700; color: #fff; } }
-.section-title { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 16px; }
-.providers {
-  display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none;
-  &::-webkit-scrollbar { display: none; }
-  &__card { min-width: 100px; background: #242626; border-radius: 12px; padding: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: .2s; flex-shrink: 0;
-    &:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(45,238,136,.2); } }
-  &__logo { height: 24px; object-fit: contain; }
-  &__name { font-size: 12px; font-weight: 700; color: #fff; text-align: center; } }
-@media (max-width: 375px) { .actions { gap: 8px; } .games { gap: 8px; } }
-@media (min-width: 768px) { .games { grid-template-columns: repeat(4,1fr); } }
-@media (min-width: 1024px) { .home { max-width: 1024px; margin: 0 auto; } .games { grid-template-columns: repeat(6,1fr); } }

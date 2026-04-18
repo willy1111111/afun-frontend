@@ -1,0 +1,130 @@
+/* CheckinStrip — horizontal 7-day check-in card row.
+ *
+ * States per card:
+ *   past-claimed  — green gradient + ✓ badge
+ *   today         — gold gradient + pulsing outline (current day)
+ *   future        — muted with a small lock badge
+ *   past-missed   — faded red tint with ! badge (shows streaks broken)
+ */
+
+.checkin {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.checkin__row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px;
+  scrollbar-width: none;
+}
+.checkin__row::-webkit-scrollbar { display: none; }
+
+.checkin__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: 10px 4px 8px;
+  border-radius: 12px;
+  background: var(--color-bg-elevated, #231645);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.checkin__card--today {
+  background: linear-gradient(180deg, #FFD166 0%, #F7B500 100%);
+  border-color: #F7B500;
+  color: #1b1035;
+  box-shadow: 0 6px 18px rgba(247, 181, 0, 0.35);
+  animation: checkinPulse 1600ms ease-in-out infinite;
+}
+
+.checkin__card--claimed {
+  background: linear-gradient(180deg, #2dee88 0%, #00a864 100%);
+  color: #071d10;
+  border-color: #2dee88;
+}
+
+.checkin__card--missed {
+  background: rgba(255, 107, 107, 0.1);
+  border-color: rgba(255, 107, 107, 0.3);
+  color: #ff9b9b;
+  opacity: 0.75;
+}
+
+.checkin__card--future { opacity: 0.5; }
+
+.checkin__day {
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.checkin__amount {
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.checkin__badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.checkin__badge--ok   { background: rgba(255, 255, 255, 0.35); color: #072; }
+.checkin__badge--lock { background: rgba(255, 255, 255, 0.08); color: #aaa; }
+.checkin__badge--miss { background: #ff6b6b; color: #fff; }
+
+.checkin__cta {
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  padding: 14px 22px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  color: #1b1035;
+  background: linear-gradient(180deg, #FFD166, #F7B500);
+  box-shadow: 0 6px 14px rgba(247, 181, 0, 0.35);
+  transition: transform 120ms ease-out, filter 120ms;
+}
+
+.checkin__cta:hover:not(:disabled) { filter: brightness(1.05); }
+.checkin__cta:active:not(:disabled) { transform: scale(0.97); }
+.checkin__cta:disabled {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-text-muted, #9aa0b5);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+@keyframes checkinPulse {
+  0%, 100% { box-shadow: 0 6px 18px rgba(247, 181, 0, 0.35); }
+  50%      { box-shadow: 0 6px 26px rgba(247, 181, 0, 0.65); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkin__card--today { animation: none; }
+}

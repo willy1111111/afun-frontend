@@ -1,53 +1,429 @@
-.game-detail { padding-bottom: 32px; }
-.gd-loading { text-align: center; padding: 80px 0; color: var(--color-primary); font-size: 14px; }
+.game-detail {
+  position: relative;
+  padding-bottom: 40px;
 
-.gd-banner {
-  position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; border-radius: 0 0 16px 16px;
-  img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  &__overlay { position: absolute; inset: 0; background: linear-gradient(to top, var(--color-bg-primary) 5%, transparent 60%); }
+  &__back {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 3;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(17, 20, 18, 0.6);
+    backdrop-filter: saturate(180%) blur(8px);
+    color: var(--color-text-primary, #fff);
+    font-size: 22px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background var(--dur-fast, 140ms);
+    &:hover { background: rgba(17, 20, 18, 0.85); }
+  }
+
+  &__hero {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 0 0 var(--radius-xl, 16px) var(--radius-xl, 16px);
+    background: var(--color-bg-secondary, #1a1e1b);
+    &--skel {
+      aspect-ratio: 16 / 10;
+      background: linear-gradient(90deg, #1a1e1b, #242626, #1a1e1b);
+      background-size: 200% 100%;
+      animation: gd-shimmer 1.4s infinite linear;
+    }
+  }
+  &__hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  &__hero-fallback {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #1a1e1b 0%, #242626 100%);
+  }
+  &__hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--color-bg-primary, #111412) 4%, transparent 60%);
+    pointer-events: none;
+  }
+
+  &__body {
+    padding: 0 16px;
+    margin-top: -24px;
+    position: relative;
+    z-index: 1;
+    max-width: 460px;
+    margin-left: auto;
+    margin-right: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__headline {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__title {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin: 0;
+    color: var(--color-text-primary, #fff);
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--color-text-secondary, #9ca3af);
+  }
+
+  &__vendor {
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--color-bg-card, #242626);
+    color: var(--color-text-primary, #fff);
+  }
+
+  &__rtp {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+    strong { color: var(--color-primary, #FF6B35); font-weight: 700; }
+  }
+
+  &__chip {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 10px;
+    letter-spacing: 0.4px;
+
+    &--hot {
+      background: var(--color-hot, #fc0048);
+      color: #fff;
+    }
+    &--new {
+      background: var(--brand-primary, #FF6B35);
+      color: #111412;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  &__play {
+    flex: 1.4;
+    height: 52px;
+    border: none;
+    border-radius: var(--radius-lg, 12px);
+    background: var(--win-green, #00D26A);
+    color: #0d1f14;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    transition: filter var(--dur-fast, 140ms), opacity var(--dur-fast, 140ms);
+    box-shadow: 0 4px 16px var(--win-green-glow, rgba(0, 210, 106, 0.25));
+    &:hover:not(:disabled) { filter: brightness(1.08); }
+    &:disabled { opacity: 0.6; cursor: not-allowed; }
+  }
+
+  &__demo {
+    flex: 1;
+    height: 52px;
+    border: 1.5px solid var(--color-divider, #2a2d2a);
+    border-radius: var(--radius-lg, 12px);
+    background: transparent;
+    color: var(--color-text-primary, #fff);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--dur-fast, 140ms), border-color var(--dur-fast, 140ms);
+    &:hover:not(:disabled) {
+      background: var(--color-bg-card, #242626);
+      border-color: var(--color-text-secondary, #9ca3af);
+    }
+    &:disabled { opacity: 0.6; cursor: not-allowed; }
+  }
+
+  &__err {
+    margin: 0;
+    color: var(--color-error, #ef4444);
+    font-size: 13px;
+    padding: 6px 0;
+  }
+
+  &__desc {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--color-text-secondary, #9ca3af);
+    margin: 4px 0;
+  }
+
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 4px;
+
+    @media (max-width: 380px) {
+      grid-template-columns: 1fr;
+    }
+  }
 }
 
-.gd-body { padding: 0 16px; margin-top: -20px; position: relative; z-index: 1; }
-.gd-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
-.gd-vendor { font-size: 13px; color: var(--color-text-secondary); display: block; margin-bottom: 16px; }
-
-.gd-rtp {
-  display: flex; align-items: center; gap: 8px; margin-bottom: 20px;
-  &__label { font-size: 11px; font-weight: 600; color: var(--color-text-secondary); text-transform: uppercase; }
-  &__value { font-size: 14px; font-weight: 700; color: var(--color-primary); }
-  &__bar { flex: 1; height: 4px; background: var(--color-bg-card); border-radius: 2px;
-    div { height: 100%; background: var(--color-gradient); border-radius: 2px; transition: width .4s; } }
+@keyframes gd-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 
-.gd-actions {
-  display: flex; gap: 12px; margin-bottom: 24px;
-  .btn-play { flex: 1; height: 48px; border: none; border-radius: 12px; background: var(--color-gradient);
-    color: #000; font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity .2s;
-    &:hover { opacity: .9; } }
-  .btn-demo { flex: 1; height: 48px; border: 1.5px solid var(--color-primary); border-radius: 12px;
-    background: transparent; color: var(--color-primary); font-size: 15px; font-weight: 700;
-    cursor: pointer; transition: background .2s;
-    &:hover { background: rgba(45, 238, 136, .08); } }
+/* -----------------------------------------------------------------------
+   First-play PRD §10 — game launch transition overlay.
+
+   Full-screen dim + centered card. Lightweight on purpose: just the
+   game thumb, a title/subtitle pair, a 3-dot spinner, and (after ~7s)
+   an escape hatch. Not a separate route so the back button still
+   returns to the detail page naturally.
+   ----------------------------------------------------------------------- */
+
+.game-launch-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(9, 11, 10, 0.82);
+  backdrop-filter: saturate(140%) blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: gl-fade-in 180ms ease-out both;
+
+  &__card {
+    background: var(--color-bg-secondary, #1a1e1b);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-xl, 18px);
+    padding: 28px 22px 24px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+    animation: gl-pop 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+
+  &__thumbwrap {
+    position: relative;
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: linear-gradient(135deg, #242626, #1a1e1b);
+  }
+  &__thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  &__thumb-ph {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+    opacity: 0.8;
+  }
+  /* soft pulsing ring to signal activity, caps at 1.25x so it doesn't
+     break the 88px hit area of surrounding layout */
+  &__pulse {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 2px solid var(--brand-primary, #FF6B35);
+    opacity: 0.55;
+    animation: gl-pulse 1.6s ease-out infinite;
+    pointer-events: none;
+  }
+
+  &__title {
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0 0 6px;
+    color: var(--color-text-primary, #fff);
+    letter-spacing: -0.01em;
+  }
+  &__sub {
+    font-size: 13px;
+    line-height: 1.45;
+    margin: 0 0 18px;
+    color: var(--color-text-secondary, #9ca3af);
+  }
+
+  /* 3-dot bouncing spinner — keeps the transition feel light */
+  &__spinner {
+    display: inline-flex;
+    gap: 6px;
+    margin: 0 auto 4px;
+
+    span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--brand-primary, #FF6B35);
+      animation: gl-bounce 1s infinite ease-in-out both;
+    }
+    span:nth-child(2) { animation-delay: 0.16s; }
+    span:nth-child(3) { animation-delay: 0.32s; }
+  }
+
+  &__actions {
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  &__primary {
+    height: 44px;
+    border-radius: var(--radius-lg, 14px);
+    border: none;
+    background: var(--brand-primary, #FF6B35);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 140ms ease;
+    &:hover { filter: brightness(1.05); }
+    &:active { transform: translateY(1px); }
+  }
+  &__ghost {
+    height: 44px;
+    border-radius: var(--radius-lg, 14px);
+    border: 1.5px solid var(--color-border, rgba(255, 255, 255, 0.12));
+    background: transparent;
+    color: var(--color-text-primary, #fff);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 140ms ease;
+    &:hover { background: rgba(255, 255, 255, 0.04); }
+  }
 }
 
-.gd-info {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px;
-  &__item { background: var(--color-bg-card); border-radius: 12px; padding: 14px; }
-  &__k { display: block; font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase; margin-bottom: 4px; }
-  &__v { font-size: 14px; font-weight: 600; }
+@keyframes gl-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes gl-pop {
+  0%   { transform: translateY(12px) scale(0.96); opacity: 0; }
+  100% { transform: translateY(0)   scale(1);    opacity: 1; }
+}
+@keyframes gl-pulse {
+  0%   { transform: scale(0.92); opacity: 0.55; }
+  70%  { transform: scale(1.22); opacity: 0; }
+  100% { transform: scale(1.22); opacity: 0; }
+}
+@keyframes gl-bounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.45; }
+  40%           { transform: scale(1);   opacity: 1; }
 }
 
-.gd-section { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
-
-.gd-similar {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+@media (prefers-reduced-motion: reduce) {
+  .game-launch-overlay,
+  .game-launch-overlay__card,
+  .game-launch-overlay__pulse,
+  .game-launch-overlay__spinner span {
+    animation: none !important;
+  }
 }
-.gd-card {
-  background: var(--color-bg-card); border-radius: 12px; overflow: hidden; cursor: pointer;
-  transition: transform .2s;
-  &:hover { transform: translateY(-3px); }
-  img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
-  &__name { display: block; padding: 8px 8px 2px; font-size: 12px; font-weight: 600;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  &__rtp { display: block; padding: 0 8px 8px; font-size: 11px; color: var(--color-primary); }
+
+/* -----------------------------------------------------------------------
+   First-play PRD §11 — game launch failure card.
+   Replaces the old inline error line under the PLAY button with a
+   non-technical, self-explanatory card + Try again / Back to lobby /
+   Go to wallet. Kept in-flow (not an overlay) so it feels like a
+   natural continuation of the detail page.
+   ----------------------------------------------------------------------- */
+
+.game-launch-fail {
+  margin: 12px 0 4px;
+  padding: 18px 16px;
+  border-radius: var(--radius-lg, 14px);
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.22);
+  text-align: center;
+
+  &__icon {
+    font-size: 26px;
+    margin-bottom: 6px;
+    line-height: 1;
+  }
+  &__title {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--color-text-primary, #fff);
+  }
+  &__msg {
+    margin: 0 0 14px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--color-text-secondary, #9ca3af);
+  }
+  &__actions {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+
+    > button { flex: 1; }
+  }
+  &__primary {
+    height: 40px;
+    border-radius: var(--radius-md, 10px);
+    border: none;
+    background: var(--brand-primary, #FF6B35);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    &:hover { filter: brightness(1.05); }
+  }
+  &__ghost {
+    height: 40px;
+    border-radius: var(--radius-md, 10px);
+    border: 1.5px solid var(--color-border, rgba(255, 255, 255, 0.12));
+    background: transparent;
+    color: var(--color-text-primary, #fff);
+    font-weight: 600;
+    cursor: pointer;
+    &:hover { background: rgba(255, 255, 255, 0.04); }
+  }
+  &__link {
+    background: transparent;
+    border: none;
+    color: var(--brand-primary, #FF6B35);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 6px 10px;
+    text-decoration: underline;
+  }
 }

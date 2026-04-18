@@ -1,14 +1,210 @@
-.sup { display:flex; flex-direction:column; min-height:100vh; background:#1a1a2e; color:#fff; font-family:sans-serif; }
-.sup-hd { padding:16px; font-weight:700; font-size:15px; background:#16162a; }
-.sup-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--brand-primary, #2dee88); margin-right:8px; }
-.sup-contacts { display:flex; gap:8px; padding:12px 16px; flex-wrap:wrap; }
-.sup-btn { padding:10px 14px; border-radius:10px; color:#fff; text-decoration:none; font-size:13px; font-weight:600; flex:1; text-align:center; min-width:70px; }
-.sup-hours { margin:0 16px; padding:10px; background:#252547; border-radius:8px; text-align:center; font-size:12px; color:#aaa; }
-.sup-chat { flex:1; padding:16px; overflow-y:auto; }
-.sup-bubble { max-width:75%; padding:12px 16px; border-radius:14px; font-size:14px; line-height:1.5; }
-.sup-bot { background:#252547; border-bottom-left-radius:4px; }
-.sup-chips { display:flex; gap:8px; padding:8px 16px; overflow-x:auto; }
-.sup-chip { background:transparent; border:1px solid #444; color:#fff; border-radius:20px; padding:6px 14px; font-size:12px; white-space:nowrap; cursor:pointer; &:active { background:var(--brand-primary, #2dee88)33; } }
-.sup-bar { display:flex; gap:8px; padding:12px 16px; background:#16162a; }
-.sup-bar input { flex:1; background:#252547; border:none; border-radius:20px; padding:10px 16px; color:#fff; font-size:14px; outline:none; }
-.sup-send { width:40px; height:40px; border-radius:50%; background:var(--brand-primary, #2dee88); border:none; color:#1a1a2e; font-size:18px; cursor:pointer; }
+// Support — ticket + contact channels. Namespaced `.sup2` to avoid colliding
+// with the old `.sup` shell styles still referenced by legacy components.
+
+.sup2 {
+  min-height: 100vh;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  padding: 16px 16px calc(80px + var(--safe-bottom));
+  box-sizing: border-box;
+
+  &__hero {
+    padding: 8px 4px 14px;
+  }
+
+  &__title {
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  &__sub {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+
+  &__h2 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  // --- Contact tile grid ---
+  &__channels {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 14px 0 20px;
+  }
+
+  &__channel {
+    appearance: none;
+    border: 1px solid var(--color-border-default);
+    background: var(--color-bg-card);
+    color: var(--color-text-primary);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--dur-fast), transform var(--dur-xs, 100ms) var(--ease-out-quad);
+
+    &:hover { border-color: var(--brand-primary, #FF6B35); }
+    &:active { transform: scale(0.98); }
+
+    &--primary { background: linear-gradient(135deg, color-mix(in srgb, var(--brand-primary, #FF6B35) 22%, var(--color-bg-card)), var(--color-bg-card)); }
+    &--telegram .sup2__channel-ico { background: #29b6f6; color: #fff; }
+    &--whatsapp .sup2__channel-ico { background: #25d366; color: #fff; }
+    &--email    .sup2__channel-ico { background: #6366f1; color: #fff; }
+    &--primary  .sup2__channel-ico { background: var(--brand-primary, #FF6B35); color: #111; }
+  }
+
+  &__channel-ico {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+
+    svg { width: 18px; height: 18px; }
+  }
+
+  &__channel-body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__channel-label {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  &__channel-sub {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+  }
+
+  &__channel-arrow {
+    font-size: 22px;
+    line-height: 1;
+    color: var(--color-text-secondary);
+  }
+
+  // --- Form card ---
+  &__form-card {
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border-default);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+
+  &__form-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  &__help-link {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--color-border-default);
+    border-radius: 999px;
+    padding: 6px 12px;
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+
+    svg { width: 13px; height: 13px; }
+    &:hover { color: var(--color-text-primary); border-color: var(--brand-primary, #FF6B35); }
+  }
+
+  // --- Recent tickets ---
+  &__recent {
+    margin-top: 8px;
+  }
+
+  &__ticket-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__ticket {
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border-default);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  &__ticket-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  &__ticket-id {
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    letter-spacing: 0.04em;
+  }
+
+  &__ticket-status {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: 999px;
+
+    &--open {
+      color: var(--color-warning);
+      background: color-mix(in srgb, var(--color-warning) 18%, transparent);
+    }
+    &--in_progress {
+      color: var(--color-info);
+      background: color-mix(in srgb, var(--color-info) 18%, transparent);
+    }
+    &--resolved {
+      color: var(--color-success);
+      background: color-mix(in srgb, var(--color-success) 18%, transparent);
+    }
+  }
+
+  &__ticket-subj {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    line-height: 1.4;
+    margin-bottom: 4px;
+  }
+
+  &__ticket-meta {
+    display: inline-flex;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--color-text-secondary);
+  }
+}

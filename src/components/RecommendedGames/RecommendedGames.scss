@@ -1,0 +1,149 @@
+/*
+ * Promotions PRD §9.4 — "Recommended for this offer" strip.
+ *
+ * Two render variants:
+ *   - `strip` (default): horizontal scroll, 4-6 tiles. Fits under the
+ *     Promo page hero without dominating.
+ *   - `grid`:  2x3 on mobile / 3x2 on tablet. Used inside the activity
+ *     BottomSheet where vertical space is already short.
+ *
+ * Tiles stay compact so the title + caption above them remain the
+ * first thing the user reads. Accent colors intentionally omitted —
+ * the parent section (promo hero / sheet) supplies chrome; this
+ * component is just the content tiles.
+ */
+
+.rec-games {
+  margin: 12px 0 6px;
+
+  &__header {
+    padding: 0 16px;
+    margin-bottom: 10px;
+  }
+  &__title {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 2px;
+    color: var(--color-text-primary, #fff);
+    letter-spacing: -0.01em;
+  }
+  &__sub {
+    font-size: 12px;
+    margin: 0;
+    color: var(--color-text-secondary, #9ca3af);
+  }
+
+  /* ------- Strip variant — horizontal scroll ------- */
+  &__strip {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px 16px 10px;
+
+    /* Hide the scroll bar on hover — it's not a manipulation target here. */
+    &::-webkit-scrollbar { height: 0; background: transparent; }
+    scrollbar-width: none;
+
+    > * {
+      flex: 0 0 128px;
+      scroll-snap-align: start;
+    }
+    @media (min-width: 420px) { > * { flex-basis: 140px; } }
+  }
+
+  /* ------- Grid variant — used in BottomSheet ------- */
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 0 16px 8px;
+  }
+
+  &__skel {
+    flex: 0 0 128px;
+    aspect-ratio: 3 / 4.2;
+    border-radius: var(--radius-lg, 14px);
+    background: linear-gradient(90deg,
+      var(--color-bg-card, #1a1e1b) 0%,
+      rgba(255, 255, 255, 0.04) 50%,
+      var(--color-bg-card, #1a1e1b) 100%);
+    background-size: 200% 100%;
+    animation: rec-games-shim 1.2s infinite linear;
+  }
+
+  &__tile {
+    border: none;
+    background: var(--color-bg-card, #1a1e1b);
+    border-radius: var(--radius-lg, 14px);
+    overflow: hidden;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    transition: transform 120ms ease, box-shadow 120ms ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32),
+                  0 0 0 2px var(--brand-primary, #FF6B35);
+    }
+    &:active { transform: translateY(0); }
+  }
+
+  &__imgwrap {
+    width: 100%;
+    aspect-ratio: 3 / 2.4;
+    background: linear-gradient(135deg, #1f2937, #111827);
+    position: relative;
+    overflow: hidden;
+  }
+  &__img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  &__ph {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    opacity: 0.6;
+  }
+
+  &__meta {
+    padding: 8px 10px 10px;
+    min-width: 0;
+  }
+  &__game-title {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--color-text-primary, #fff);
+  }
+  &__vendor {
+    display: block;
+    font-size: 11px;
+    margin-top: 2px;
+    color: var(--color-text-secondary, #9ca3af);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@keyframes rec-games-shim {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rec-games__skel { animation: none !important; }
+}

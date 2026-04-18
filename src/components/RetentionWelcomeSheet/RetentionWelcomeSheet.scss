@@ -1,0 +1,106 @@
+/*
+ * Retention PRD §10 — welcome-back sheet styling.
+ *
+ * Lives inside the shared BottomSheet frame; these rules only style the
+ * inner card content. Kept deliberately compact: single icon, title,
+ * one-line sub, two CTAs stacked on mobile / side-by-side on wider
+ * viewports. The sheet is a "moment", not a page.
+ */
+
+.retention-welcome {
+  padding: 18px 20px 22px;
+  text-align: center;
+  /* Retention-polish PRD §8.2 — variant distinction beyond copy. A soft
+     top glow tints the sheet so `next-day` reads "hot streak" (warm
+     orange) while `break` reads "gentle welcome" (cool cyan). Stays
+     subtle enough not to fight the rest of the sheet chrome. */
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 80px;
+    pointer-events: none;
+    border-radius: inherit;
+    background: radial-gradient(ellipse at 50% 0%,
+      var(--variant-tint, rgba(255, 107, 53, 0.18)) 0%,
+      transparent 70%);
+  }
+
+  &--next-day { --variant-tint: rgba(247, 181, 0, 0.22); }
+  &--break    { --variant-tint: rgba(56, 189, 248, 0.18); }
+
+  &__icon {
+    font-size: 40px;
+    margin-bottom: 10px;
+    line-height: 1;
+    /* Gentle wobble on mount to draw the eye without feeling loud. */
+    animation: retention-welcome-wobble 1.2s ease-in-out 1 both;
+  }
+
+  &__title {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+    color: var(--color-text-primary, #fff);
+  }
+
+  &__sub {
+    margin: 0 0 20px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--color-text-secondary, #9ca3af);
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    /* Tablet: lay the two CTAs side-by-side so the sheet stays short. */
+    @media (min-width: 420px) {
+      flex-direction: row;
+      > button { flex: 1; }
+    }
+  }
+
+  &__primary {
+    height: 48px;
+    border-radius: var(--radius-lg, 14px);
+    border: none;
+    background: var(--brand-primary, #FF6B35);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 120ms ease, transform 120ms ease;
+    &:hover { filter: brightness(1.05); }
+    &:active { transform: translateY(1px); }
+  }
+
+  &__ghost {
+    height: 48px;
+    border-radius: var(--radius-lg, 14px);
+    border: 1.5px solid var(--color-border, rgba(255, 255, 255, 0.12));
+    background: transparent;
+    color: var(--color-text-primary, #fff);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 120ms ease;
+    &:hover { background: rgba(255, 255, 255, 0.04); }
+  }
+}
+
+@keyframes retention-welcome-wobble {
+  0%   { transform: rotate(-4deg) scale(0.9); opacity: 0; }
+  40%  { transform: rotate(4deg)  scale(1.05); opacity: 1; }
+  70%  { transform: rotate(-2deg) scale(1); }
+  100% { transform: rotate(0deg)  scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retention-welcome__icon { animation: none !important; }
+}

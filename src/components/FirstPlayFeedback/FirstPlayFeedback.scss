@@ -1,0 +1,116 @@
+/*
+ * First-play PRD §12 — result feedback banner styling.
+ *
+ * Top-pinned within the page flow (not fixed — we don't want it clipping
+ * over bottom nav or wrestling with existing z-index layers). Variant
+ * class (--win / --loss / --none) switches the left accent color and
+ * icon tint so a glance tells the user what happened.
+ */
+
+.first-play-fb {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 16px 4px;
+  padding: 12px 12px 12px 14px;
+  border-radius: var(--radius-lg, 14px);
+  background: var(--color-bg-card, #1a1e1b);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  animation: first-play-fb-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+
+  /* Left accent bar — key visual signal per variant. Done via
+     box-shadow inset instead of ::before so the animation above stays
+     on a single element. */
+  box-shadow:
+    inset 4px 0 0 0 var(--accent, rgba(255, 255, 255, 0.2)),
+    0 6px 16px rgba(0, 0, 0, 0.25);
+
+  &--win   { --accent: #22C55E; }
+  &--loss  { --accent: #EF4444; }
+  &--none  { --accent: #9ca3af; }
+
+  &__body {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0; /* allows text ellipsis inside a flex row */
+  }
+
+  &__icon {
+    font-size: 22px;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--color-text-primary, #fff);
+    letter-spacing: -0.01em;
+  }
+
+  &__sub {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--color-text-secondary, #9ca3af);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  &__primary {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: none;
+    background: var(--brand-primary, #FF6B35);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 120ms ease;
+    &:hover { filter: brightness(1.05); }
+    &:active { transform: translateY(1px); }
+  }
+
+  &__close {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--color-text-secondary, #9ca3af);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+    &:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--color-text-primary, #fff);
+    }
+  }
+}
+
+@keyframes first-play-fb-in {
+  0%   { transform: translateY(-8px); opacity: 0; }
+  100% { transform: translateY(0);    opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .first-play-fb { animation: none !important; }
+}

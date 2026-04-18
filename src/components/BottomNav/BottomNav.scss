@@ -1,0 +1,92 @@
+// BottomNav — fixed 5-tab bar (spec §3.2)
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  height: var(--bottom-nav-height);
+  padding-bottom: var(--safe-bottom);
+  background: var(--bottom-nav-bg);
+  backdrop-filter: var(--bottom-nav-blur);
+  -webkit-backdrop-filter: var(--bottom-nav-blur);
+  border-top: 1px solid var(--color-border-default);
+
+  &__tab {
+    position: relative;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 4px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    color: var(--color-nav-inactive);
+    font-family: inherit;
+    transition: color var(--dur-fast) var(--ease-out-quart);
+
+    &:active { transform: scale(0.96); }
+
+    &--active {
+      color: var(--bottom-nav-indicator);
+    }
+  }
+
+  &__icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    z-index: 1;
+
+    svg { width: 22px; height: 22px; }
+  }
+
+  &__indicator {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    width: 36px;
+    height: 28px;
+    transform: translateX(-50%) scale(0.4);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--bottom-nav-indicator) 18%, transparent);
+    opacity: 0;
+    // §10 (user-12): spring-in 160ms with ease-bounce when becoming active.
+    transition: transform 160ms var(--ease-bounce, cubic-bezier(0.68,-0.55,0.265,1.55)),
+      opacity var(--dur-fast) var(--ease-out-quart);
+    pointer-events: none;
+  }
+
+  &__tab--active &__indicator {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+
+  &__label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+    line-height: 1;
+  }
+}
+
+// Fallback for browsers lacking color-mix — tinted overlay via brand primary.
+@supports not (background: color-mix(in srgb, red, blue)) {
+  .bottom-nav__indicator {
+    background: rgba(255, 107, 53, 0.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav__tab,
+  .bottom-nav__indicator { transition: none; }
+}

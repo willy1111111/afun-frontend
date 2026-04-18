@@ -1,0 +1,101 @@
+.upload-drop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+
+  &__box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 180px;
+    padding: 20px 16px;
+    border: 2px dashed var(--color-divider, #2a2d2a);
+    border-radius: var(--radius-lg, 12px);
+    background: var(--color-bg-secondary, #1a1e1b);
+    cursor: pointer;
+    transition: border-color var(--dur-fast, 140ms), background var(--dur-fast, 140ms);
+
+    &:hover,
+    &--over {
+      border-color: var(--brand-primary, #FF6B35);
+      background: var(--color-bg-card, #242626);
+    }
+    &--filled {
+      border-style: solid;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--brand-primary, #FF6B35);
+      outline-offset: 2px;
+    }
+  }
+
+  &__icon {
+    font-size: 32px;
+    color: var(--brand-primary, #FF6B35);
+    line-height: 1;
+  }
+
+  &__label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-primary, #fff);
+  }
+
+  &__hint {
+    font-size: 12px;
+    color: var(--color-text-secondary, #9ca3af);
+    text-align: center;
+  }
+
+  &__thumb {
+    max-width: 100%;
+    max-height: 180px;
+    border-radius: var(--radius-md, 8px);
+    object-fit: contain;
+    display: block;
+  }
+
+  &__meta {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--color-text-secondary, #9ca3af);
+    width: 100%;
+  }
+
+  &__filename {
+    max-width: 60%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--color-text-primary, #fff);
+  }
+
+  &__size {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+    color: var(--color-text-secondary, #9ca3af);
+  }
+
+  &__remove {
+    align-self: flex-end;
+    background: transparent;
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-error, #ef4444);
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+
+  &__error {
+    color: var(--color-error, #ef4444);
+    font-size: 12px;
+    margin: 0;
+  }
+}

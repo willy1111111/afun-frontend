@@ -1,0 +1,246 @@
+.daily-rewards {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 16px 14px 32px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.daily-rewards__header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+
+.daily-rewards__title {
+  font-size: 22px;
+  font-weight: 800;
+  background: linear-gradient(90deg, #FFD166, #FF6B35);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 0.2px;
+}
+
+.daily-rewards__subtitle {
+  font-size: 13px;
+  color: var(--color-text-muted, #c2c2d4);
+}
+
+.daily-rewards__card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 14px;
+  border-radius: 18px;
+  background: var(--color-bg-elevated, #231645);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.daily-rewards__card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.daily-rewards__card-title::before {
+  content: '';
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #FFD166, #FF6B35);
+}
+
+.daily-rewards__reward-flash {
+  display: inline-flex;
+  padding: 6px 12px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: rgba(45, 238, 136, 0.14);
+  color: #2dee88;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.daily-rewards__skeleton {
+  min-height: 220px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 100%);
+  background-size: 200% 100%;
+  animation: dr-skeleton 1400ms ease-in-out infinite;
+}
+
+@keyframes dr-skeleton {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* -----------------------------------------------------------------------
+   Retention-polish PRD §10 — new surfaces on Daily Rewards.
+     §10.2 summary   → .daily-rewards__summary
+     §10.3 today     → .daily-rewards__today
+     §10.5 tomorrow  → .daily-rewards__tomorrow
+     §10.6 footer    → .daily-rewards__footer
+   Kept visually quiet: gold for today (immediate value), cool blue for
+   tomorrow (next-day promise), two-tone footer CTAs.
+   ----------------------------------------------------------------------- */
+
+.daily-rewards__summary {
+  padding: 14px 16px 10px;
+  text-align: center;
+
+  &-day {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--color-text-primary, #fff);
+    margin-bottom: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  &-sub {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--color-text-secondary, #9ca3af);
+  }
+}
+
+.daily-rewards__today {
+  margin: 10px 16px 14px;
+  padding: 18px 18px 16px;
+  border-radius: var(--radius-xl, 18px);
+  background: linear-gradient(135deg,
+    rgba(247, 181, 0, 0.18) 0%,
+    rgba(247, 133, 31, 0.10) 100%);
+  border: 1px solid rgba(247, 181, 0, 0.32);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+
+  &--claimed {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.08);
+    opacity: 0.92;
+  }
+
+  &-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-secondary, #9ca3af);
+    margin-bottom: 6px;
+  }
+  &-amount {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--color-text-primary, #fff);
+    margin-bottom: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  &-cta {
+    height: 46px;
+    min-width: 200px;
+    padding: 0 20px;
+    border-radius: var(--radius-lg, 14px);
+    border: none;
+    background: var(--brand-primary, #FF6B35);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 120ms ease, transform 120ms ease;
+
+    &:hover:not(:disabled) { filter: brightness(1.05); }
+    &:active:not(:disabled) { transform: translateY(1px); }
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      background: var(--color-bg-card, #1a1e1b);
+      color: var(--color-text-secondary, #9ca3af);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+  }
+}
+
+.daily-rewards__tomorrow {
+  margin: 4px 16px 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg, 14px);
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+
+  &-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(56, 189, 248, 0.95);
+    margin-bottom: 6px;
+  }
+  &-body {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  &-day {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text-primary, #fff);
+  }
+  &-amount {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--color-text-primary, #fff);
+    font-variant-numeric: tabular-nums;
+  }
+  &-hint {
+    margin-top: 6px;
+    font-size: 12px;
+    color: rgba(56, 189, 248, 0.85);
+  }
+}
+
+.daily-rewards__footer {
+  margin: 18px 16px calc(24px + var(--safe-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  @media (min-width: 420px) {
+    flex-direction: row;
+    > button { flex: 1; }
+  }
+
+  &-primary {
+    height: 48px;
+    border-radius: var(--radius-lg, 14px);
+    border: none;
+    background: var(--brand-primary, #FF6B35);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    &:hover { filter: brightness(1.05); }
+    &:active { transform: translateY(1px); }
+  }
+  &-ghost {
+    height: 48px;
+    border-radius: var(--radius-lg, 14px);
+    border: 1.5px solid var(--color-border, rgba(255, 255, 255, 0.12));
+    background: transparent;
+    color: var(--color-text-primary, #fff);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    &:hover { background: rgba(255, 255, 255, 0.04); }
+  }
+}

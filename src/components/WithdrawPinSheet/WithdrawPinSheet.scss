@@ -1,0 +1,131 @@
+/* V6.2 PRD §8 — PIN entry sheet styling. Quiet + focused: no confetti,
+   no gradients. The sheet IS the safety moment, so the eye should go
+   straight to the digits + confirm button. */
+
+.withdraw-pin-sheet {
+  padding: 8px 20px 24px;
+
+  &__sub {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-text-secondary, #9ca3af);
+    margin: 0 0 22px;
+    text-align: center;
+  }
+
+  &__input-wrap {
+    position: relative;
+    margin: 0 0 20px;
+  }
+
+  /* Real input is invisible but intercepts typing + numeric keypad on
+     mobile. Dots below render the visible progress indicator. */
+  &__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 52px;
+    border: 2px solid var(--color-border, rgba(255, 255, 255, 0.12));
+    border-radius: var(--radius-lg, 14px);
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    font-size: 24px;
+    letter-spacing: 0.5em;
+    padding: 0 16px;
+    text-align: center;
+    outline: none;
+    transition: border-color 120ms ease;
+
+    &:focus { border-color: var(--brand-primary, #FF6B35); }
+  }
+
+  &__dots {
+    position: relative;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    pointer-events: none;
+  }
+  &__dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--color-border, rgba(255, 255, 255, 0.15));
+    background: transparent;
+    transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+
+    &.is-filled {
+      background: var(--color-text-primary, #fff);
+      border-color: var(--color-text-primary, #fff);
+      transform: scale(1.04);
+    }
+  }
+
+  &__error {
+    background: rgba(239, 68, 68, 0.10);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    color: #fca5a5;
+    font-size: 13px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md, 10px);
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  &__forgot {
+    background: transparent;
+    border: none;
+    color: var(--brand-primary, #FF6B35);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px 0;
+    text-decoration: underline;
+    margin-bottom: 18px;
+
+    &:hover { filter: brightness(1.1); }
+  }
+
+  &__actions {
+    display: flex;
+    gap: 10px;
+  }
+  &__primary {
+    flex: 2;
+    height: 48px;
+    border: none;
+    border-radius: var(--radius-lg, 14px);
+    background: var(--brand-primary, #FF6B35);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 120ms ease;
+
+    &:hover:not(:disabled) { filter: brightness(1.05); }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background: var(--color-bg-card, #1a1e1b);
+      color: var(--color-text-secondary, #9ca3af);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+  }
+  &__ghost {
+    flex: 1;
+    height: 48px;
+    border-radius: var(--radius-lg, 14px);
+    border: 1.5px solid var(--color-border, rgba(255, 255, 255, 0.12));
+    background: transparent;
+    color: var(--color-text-primary, #fff);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover { background: rgba(255, 255, 255, 0.04); }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+}

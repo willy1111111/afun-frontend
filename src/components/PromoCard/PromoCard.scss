@@ -1,0 +1,101 @@
+.promo-cards-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.promo-card {
+  appearance: none;
+  background: var(--surface-1, var(--color-bg-card));
+  border: 1px solid var(--border-subtle, var(--color-border-default));
+  border-radius: var(--radius-lg, 12px);
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text-primary, var(--color-text-primary));
+  display: flex;
+  flex-direction: column;
+  min-height: 160px;
+  transition:
+    transform var(--dur-sm, 150ms) var(--ease-standard, ease),
+    border-color var(--dur-sm, 150ms) var(--ease-standard, ease),
+    box-shadow var(--dur-sm, 150ms) var(--ease-standard, ease);
+
+  // §10 (user-10): desktop-only hover lift 4px + deeper shadow; no-op on touch.
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translateY(-4px);
+      border-color: var(--brand-primary, #FF6B35);
+      box-shadow: 0 14px 28px rgba(255, 107, 53, 0.28);
+    }
+  }
+
+  &:active { transform: translateY(0); }
+
+  &__media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(135deg, #2a1a10, #1a0f08);
+    overflow: hidden;
+  }
+
+  &__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  &__fallback {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    font-size: 36px;
+    opacity: 0.6;
+  }
+
+  &__tag {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: var(--brand-primary, #FF6B35);
+    color: #111;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+
+  &__body {
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 1 auto;
+  }
+
+  &__title {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  &__subtitle {
+    font-size: 11px;
+    color: var(--text-tertiary, var(--color-text-secondary));
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}

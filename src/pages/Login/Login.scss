@@ -1,36 +1,655 @@
-.login-page {
-  min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-  background: #111412; color: #fff; padding: 0 20px; font-family: 'Inter', sans-serif;
+/* Login + shared auth-page styles.
+ * Register + ForgotPassword @import this file to reuse .auth-shell / .auth-card
+ * so conversion visuals stay consistent across the funnel. */
+
+.auth-shell {
+  min-height: 100vh;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-family);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(40px + var(--safe-bottom));
 }
-.login-logo {
-  font-family: 'Alumni Sans', sans-serif; font-weight: 800; font-size: 56px;
-  background: linear-gradient(135deg, var(--brand-primary, #2dee88), #96e974); -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: 2px; margin: 60px 0 48px;
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  margin: -18px auto 0;   // overlap hero's rounded bottom
+  padding: 20px 20px 16px;
+  position: relative;
+
+  // §10 #35: 3-cycle shake on auth failure.
+  &--shake { animation: auth-card-shake 80ms var(--ease-out-quart, ease) 0s 3 both; }
+  z-index: 2;
 }
-.login-box { width: 100%; max-width: 430px; }
-.login-box h1 { text-align: center; font-size: 28px; margin-bottom: 32px; }
-.input-wrap {
-  display: flex; align-items: center; background: #242626; border-radius: 12px;
-  height: 48px; padding: 0 16px; margin-bottom: 20px; transition: outline .2s;
-  &:focus-within { outline: 2px solid var(--brand-primary, #2dee88); outline-offset: 2px; }
-  input { flex: 1; background: none; border: none; outline: none; color: #fff; font-size: 15px;
-    &::placeholder { color: #6b7280; }
+
+.auth-h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.auth-sub {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin-bottom: 18px;
+}
+
+/* Tabs (Account | Phone | Email) */
+.auth-tabs {
+  display: flex;
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  padding: 4px;
+  margin-bottom: 18px;
+  position: relative;
+}
+.auth-tabs__item {
+  flex: 1;
+  text-align: center;
+  padding: 10px 0;
+  // Ensure 44px tap target per PRD §12.3 / WCAG AA even when tabs are compressed.
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  transition: color var(--dur-fast) var(--ease-out-quart),
+    background-color var(--dur-fast) var(--ease-out-quart),
+    font-size var(--dur-fast) var(--ease-out-quart),
+    opacity var(--dur-fast) var(--ease-out-quart);
+  z-index: 1;
+
+  &--active {
+    color: #fff;
+    background: var(--brand-primary, #FF6B35);
+    box-shadow: 0 2px 8px rgba(255, 107, 53, 0.35);
   }
-  .toggle { background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 15px;
-    &:hover { color: #fff; }
+}
+
+/* PRD §8.2.B: three tabs must NOT carry equal weight. Inactive tabs are
+ * shrunk + muted so the active tab (Account by default) is the obvious
+ * primary choice on first paint. */
+.auth-tabs--unequal {
+  .auth-tabs__item {
+    font-size: 13px;
+    opacity: 0.55;
+    font-weight: 500;
+    flex: 0.8;
+  }
+  .auth-tabs__item--active {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    opacity: 1;
+    flex: 1.4; // active tab takes more horizontal real estate
+    color: #fff;
   }
 }
-.login-btn {
-  width: 100%; height: 52px; border: none; border-radius: 8px; font-size: 16px; font-weight: 700;
-  background: linear-gradient(135deg, var(--brand-primary, #2dee88), #96e974); color: #111412; cursor: pointer;
-  margin-top: 4px; transition: all .2s;
-  &:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(45,238,136,.3); }
-  &:disabled { opacity: .6; pointer-events: none; }
+
+/* Inputs */
+.auth-field {
+  margin-bottom: 14px;
 }
-.login-footer {
-  margin-top: 24px; text-align: center; font-size: 14px; color: #9ca3af;
-  a { color: var(--brand-primary, #2dee88); font-weight: 600; text-decoration: none; margin-left: 6px; }
+.auth-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
 }
-.login-compliance {
-  margin-top: 32px; text-align: center; font-size: 12px; color: #6b7280; max-width: 430px;
+.auth-input-wrap {
+  display: flex;
+  align-items: center;
+  background: var(--color-bg-card);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-lg);
+  height: 50px;
+  padding: 0 14px;
+  transition: border-color var(--dur-fast) var(--ease-out-quart),
+    box-shadow var(--dur-fast) var(--ease-out-quart),
+    opacity var(--dur-fast) var(--ease-out-quart);
+
+  &:focus-within {
+    border-color: var(--brand-primary, #FF6B35);
+    box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.15);
+  }
+  &.auth-input-wrap--error {
+    border-color: var(--color-error);
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+  }
+  // PRD §8.2.C: disabled state — half-opacity, no interaction cursor.
+  &.auth-input-wrap--disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--color-text-primary);
+    font-size: 15px;
+    min-width: 0;
+    &::placeholder { color: var(--color-text-disabled); }
+  }
+
+  .auth-input-wrap__adorn {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    display: flex; align-items: center;
+    margin-right: 8px;
+  }
+
+  .auth-input-wrap__toggle {
+    background: none;
+    border: none;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 6px;
+    &:hover { color: var(--color-text-primary); }
+  }
+}
+
+.auth-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-error);
+  font-size: 13px;
+  margin: 6px 2px 0;
+  &::before { content: '!'; display: inline-flex; align-items: center; justify-content: center;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--color-error); color: #fff; font-size: 10px; font-weight: 800; }
+}
+
+.auth-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 2px 2px 18px;
+  font-size: 13px;
+}
+
+.auth-remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  user-select: none;
+
+  input { display: none; }
+  &__box {
+    width: 18px; height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid var(--color-border-default);
+    background: var(--color-bg-card);
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: all var(--dur-fast) var(--ease-out-quart);
+
+    &::after {
+      content: '';
+      width: 10px; height: 10px;
+      background: #fff;
+      clip-path: polygon(14% 44%, 0% 60%, 40% 100%, 100% 20%, 80% 6%, 39% 66%);
+      opacity: 0;
+      transform: scale(0.6);
+      transition: all var(--dur-fast) var(--ease-out-quart);
+    }
+  }
+  input:checked + .auth-remember__box {
+    background: var(--brand-primary, #FF6B35);
+    border-color: var(--brand-primary, #FF6B35);
+    &::after { opacity: 1; transform: scale(1); }
+  }
+}
+
+.auth-link {
+  color: var(--brand-primary, #FF6B35);
+  font-weight: 600;
+  &:hover { opacity: 0.85; }
+}
+
+/* Primary CTA */
+.auth-btn {
+  position: relative;
+  width: 100%;
+  height: 52px;
+  border: none;
+  border-radius: var(--radius-lg);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--brand-primary, #FF6B35) 0%, #ff8f63 100%);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(255, 107, 53, 0.35);
+  transition: transform var(--dur-fast) var(--ease-out-quart),
+    box-shadow var(--dur-fast) var(--ease-out-quart),
+    opacity var(--dur-fast);
+
+  &:hover  { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(255, 107, 53, 0.45); }
+  &:active { transform: translateY(0); }
+  &:disabled { opacity: 0.65; pointer-events: none; }
+
+  &--ghost {
+    background: transparent;
+    border: 1.5px solid var(--color-border-default);
+    color: var(--color-text-primary);
+    box-shadow: none;
+    &:hover { border-color: var(--color-text-secondary); background: var(--color-bg-card); }
+  }
+}
+
+.auth-btn__spinner {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  animation: auth-spin 0.7s linear infinite;
+  display: inline-block;
+  vertical-align: middle;
+}
+@keyframes auth-spin { to { transform: rotate(360deg); } }
+
+/* Divider */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 14px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  &::before, &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--color-border-default);
+  }
+}
+
+.auth-google {
+  width: 100%;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #fff;
+  color: #111;
+  border: none;
+  border-radius: var(--radius-lg);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  transition: background var(--dur-fast) var(--ease-out-quart);
+  &:hover { background: #f3f4f6; }
+  &[data-coming='true'] {
+    opacity: 0.78;
+    cursor: help;
+    &::after {
+      content: 'Coming soon';
+      position: absolute;
+      right: 12px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 10px; font-weight: 700;
+      padding: 3px 8px; border-radius: var(--radius-full);
+      background: #111; color: #fff;
+    }
+  }
+  &__g {
+    width: 20px; height: 20px;
+  }
+}
+
+/* PRD §8.2.F: de-emphasised Google while OAuth isn't live. Target is
+ * roughly 70% of the primary CTA so the eye lands on Log in first, then
+ * this, then the register block below. Gray outline instead of plain
+ * white so it doesn't fight the brand colour. */
+.auth-google--deemph {
+  margin-top: 18px;
+  height: 38px;             // ≈73% of the 52px primary CTA
+  max-width: 72%;           // shrink horizontally too
+  margin-left: auto;
+  margin-right: auto;
+  background: transparent;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-default);
+  font-size: 13px;
+  font-weight: 500;
+  gap: 8px;
+  padding-right: 78px;      // reserve room for the absolute badge
+
+  &:hover { background: var(--color-bg-card); }
+  .auth-google__g { width: 16px; height: 16px; opacity: 0.85; }
+  .auth-google__label { opacity: 0.9; }
+
+  // Override the bigger black badge from .auth-google with a small pill.
+  &[data-coming='true'] {
+    opacity: 1; // outline already conveys de-emphasis
+    &::after {
+      content: 'Coming soon';
+      font-size: 9px;
+      padding: 2px 7px;
+      background: var(--color-bg-card);
+      color: var(--color-text-secondary);
+      border: 1px solid var(--color-border-default);
+    }
+  }
+}
+
+/* PRD §8.2.G: register guidance. Stronger than the de-emphasised Google
+ * button (bigger, brand-coloured text, outlined CTA) but weaker than the
+ * filled-orange primary Log in button (no filled background). */
+.auth-register-block {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--color-border-default);
+  text-align: center;
+
+  &__hint {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    margin: 0 0 10px;
+  }
+
+  &__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 44px;           // PRD §12.3 tap target
+    padding: 10px 22px;
+    border-radius: var(--radius-lg);
+    border: 1.5px solid var(--brand-primary, #FF6B35);
+    color: var(--brand-primary, #FF6B35);
+    background: transparent;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background var(--dur-fast) var(--ease-out-quart),
+      transform var(--dur-fast) var(--ease-out-quart);
+
+    &:hover {
+      background: rgba(255, 107, 53, 0.08);
+      transform: translateY(-1px);
+    }
+    &:active { transform: translateY(0); }
+  }
+}
+
+/* Footer */
+.auth-foot {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  a { color: var(--brand-primary, #FF6B35); font-weight: 600; margin-left: 4px; }
+}
+
+.auth-compliance {
+  margin: 20px auto 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--color-text-disabled);
+  max-width: 420px;
+  padding: 0 20px;
+}
+
+/* Slide transitions for wizard steps */
+.auth-step {
+  animation: auth-slide-in var(--dur-normal) cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+@keyframes auth-slide-in {
+  from { opacity: 0; transform: translateX(18px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.auth-step--back {
+  animation: auth-slide-in-back var(--dur-normal) cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+@keyframes auth-slide-in-back {
+  from { opacity: 0; transform: translateX(-18px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* OTP helper row */
+.auth-otp-help {
+  text-align: center;
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  button {
+    background: none; border: none;
+    color: var(--brand-primary, #FF6B35);
+    font-weight: 600; cursor: pointer;
+    padding: 0 4px;
+    font-size: 13px;
+    &:disabled { color: var(--color-text-disabled); cursor: not-allowed; }
+  }
+}
+
+/* Success screen */
+.auth-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 40px 20px;
+  animation: auth-fade-in 260ms var(--ease-out-quart);
+}
+@keyframes auth-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+.auth-success__check {
+  width: 84px; height: 84px;
+  border-radius: 50%;
+  background: var(--color-success);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20px;
+  box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.18),
+    0 10px 30px rgba(34, 197, 94, 0.35);
+  animation: auth-check-pop 420ms var(--ease-bounce);
+
+  svg {
+    width: 42px; height: 42px;
+    stroke: #fff; stroke-width: 4; fill: none;
+    stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 60;
+    stroke-dashoffset: 60;
+    animation: auth-check-draw 520ms 160ms var(--ease-out-quart) forwards;
+  }
+}
+@keyframes auth-check-pop {
+  0%   { transform: scale(0); }
+  60%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+@keyframes auth-check-draw { to { stroke-dashoffset: 0; } }
+
+.auth-success__title {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.auth-success__msg {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  margin-bottom: 22px;
+  max-width: 320px;
+}
+.auth-success__prize {
+  width: 100%;
+  max-width: 360px;
+  padding: 14px 16px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, var(--gold-jackpot, #F7B500), #ffca43);
+  color: #2a1c00;
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(247, 181, 0, 0.35);
+  &__amount { font-size: 20px; font-variant-numeric: tabular-nums; }
+}
+
+/* Confetti-lite: a few absolutely-positioned dots. */
+.auth-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+
+  span {
+    position: absolute;
+    top: -10px;
+    width: 8px; height: 14px;
+    border-radius: 2px;
+    opacity: 0.9;
+    animation: confetti-fall 1.6s var(--ease-out-quart) forwards;
+  }
+  span:nth-child(1)  { left: 12%; background: #FF6B35; animation-delay: 0s;    }
+  span:nth-child(2)  { left: 24%; background: #F7B500; animation-delay: 0.1s;  }
+  span:nth-child(3)  { left: 38%; background: #22c55e; animation-delay: 0.05s; }
+  span:nth-child(4)  { left: 50%; background: #3b82f6; animation-delay: 0.2s;  }
+  span:nth-child(5)  { left: 62%; background: #ef4444; animation-delay: 0.15s; }
+  span:nth-child(6)  { left: 74%; background: #a855f7; animation-delay: 0.3s;  }
+  span:nth-child(7)  { left: 84%; background: #FFD166; animation-delay: 0.25s; }
+  span:nth-child(8)  { left:  6%; background: #00D26A; animation-delay: 0.35s; }
+}
+@keyframes confetti-fall {
+  to {
+    top: 110%;
+    transform: rotate(320deg) translateX(20px);
+    opacity: 0;
+  }
+}
+
+/* Bonus preview card (register step 3) */
+.auth-bonus-preview {
+  position: relative;
+  border-radius: var(--radius-xl);
+  padding: 16px;
+  margin-bottom: 18px;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.3) 0%, transparent 50%),
+    linear-gradient(135deg, var(--gold-jackpot, #F7B500), #ffca43);
+  color: #2a1c00;
+  overflow: hidden;
+
+  &::before {
+    content: '✨';
+    position: absolute;
+    top: 10px; right: 12px;
+    font-size: 22px;
+    animation: spark-spin 3s linear infinite;
+  }
+
+  &__label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.75; }
+  &__amount { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0; }
+  &__hint { font-size: 12px; opacity: 0.8; }
+}
+
+/* Currency / small select row */
+.auth-chip-row {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
+}
+.auth-chip {
+  padding: 10px 16px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-card);
+  border: 1.5px solid transparent;
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out-quart);
+  &:hover { background: var(--color-bg-hover); }
+  &--active {
+    border-color: var(--brand-primary, #FF6B35);
+    background: rgba(255, 107, 53, 0.12);
+    color: var(--brand-primary, #FF6B35);
+  }
+}
+
+/* Country-code + phone combo input */
+.auth-phone-wrap {
+  padding-left: 0;
+  padding-right: 14px;
+  > .country-select { height: 100%; }
+}
+
+/* Terms checkbox line */
+.auth-terms {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 12px; color: var(--color-text-secondary);
+  margin: 2px 2px 16px;
+  cursor: pointer;
+  user-select: none;
+  line-height: 1.5;
+  input { display: none; }
+  &__box {
+    flex-shrink: 0;
+    width: 18px; height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid var(--color-border-default);
+    background: var(--color-bg-card);
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: all var(--dur-fast) var(--ease-out-quart);
+    margin-top: 1px;
+    &::after {
+      content: '';
+      width: 10px; height: 10px;
+      background: #fff;
+      clip-path: polygon(14% 44%, 0% 60%, 40% 100%, 100% 20%, 80% 6%, 39% 66%);
+      opacity: 0; transform: scale(0.6);
+      transition: all var(--dur-fast) var(--ease-out-quart);
+    }
+  }
+  input:checked + .auth-terms__box {
+    background: var(--brand-primary, #FF6B35);
+    border-color: var(--brand-primary, #FF6B35);
+    &::after { opacity: 1; transform: scale(1); }
+  }
+  a { color: var(--brand-primary, #FF6B35); font-weight: 600; }
+}
+
+/* "Back" chevron button on wizard steps */
+.auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 12px;
+  &:hover { color: var(--color-text-primary); }
+  &::before {
+    content: '';
+    width: 8px; height: 8px;
+    border-left: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+  }
+}
+
+@keyframes auth-card-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-card--shake { animation: none; }
 }

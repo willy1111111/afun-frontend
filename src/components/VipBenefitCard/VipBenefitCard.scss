@@ -1,0 +1,64 @@
+.vip-benefit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 14px 14px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, var(--color-bg-card) 0%, rgba(255, 209, 102, 0.04) 100%);
+  border: 1px solid var(--color-border-default);
+  transition: border-color var(--dur-fast), transform var(--dur-fast);
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--gold-jackpot, #F7B500) 40%, transparent);
+    transform: translateY(-1px);
+  }
+
+  &.is-locked { opacity: 0.55; }
+
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  &__label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    letter-spacing: 0.02em;
+  }
+
+  &__val {
+    font-family: var(--font-display, 'Alumni Sans', sans-serif);
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--gold-jackpot, #F7B500);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  &__cap {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+  }
+
+  &__btn {
+    margin-top: 4px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: opacity var(--dur-fast);
+
+    &--claimable { background: var(--brand-primary, #FF6B35); color: #111412; }
+    &--claimed   { background: rgba(0, 210, 106, 0.18); color: var(--win-green, #00D26A); cursor: default; }
+    &--locked    { background: rgba(255, 255, 255, 0.05); color: var(--color-text-disabled, #4b5563); cursor: not-allowed; }
+    &--pending   { background: rgba(255, 255, 255, 0.08); color: var(--color-text-secondary); cursor: wait; }
+
+    &:hover:not(:disabled) { opacity: 0.92; }
+  }
+}

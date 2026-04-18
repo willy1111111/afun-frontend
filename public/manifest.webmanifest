@@ -1,0 +1,14 @@
+{
+  "name": "AFUN Casino",
+  "short_name": "AFUN",
+  "description": "PAGCOR-licensed casino — slots, live, sports",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111412",
+  "theme_color": "#FF6B35",
+  "icons": [
+    { "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

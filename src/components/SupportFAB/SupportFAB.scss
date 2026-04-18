@@ -1,0 +1,57 @@
+.support-fab {
+  // Fixed position — always sits above the 64px bottom nav + safe area.
+  position: fixed;
+  bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 16px);
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  // Reset default button styling since we switched from <a> to <button>.
+  appearance: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  background: var(--brand-primary, #FF6B35);
+  color: #111;
+  box-shadow: var(--shadow-fab, 0 8px 20px rgba(255, 107, 53, 0.45));
+  z-index: 40;
+  transition:
+    transform var(--dur-sm, 150ms) var(--ease-standard, ease),
+    background var(--dur-sm, 150ms) var(--ease-standard, ease);
+
+  &:hover {
+    background: var(--brand-primary-hover, #FF824F);
+    transform: translateY(-2px);
+  }
+
+  &:active { transform: translateY(0); }
+
+  svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+  }
+
+  // Subtle pulsing ring that signals "live" status.
+  &__pulse {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-primary, #FF6B35) 55%, transparent);
+    animation: fabPulse 2.2s ease-out infinite;
+    pointer-events: none;
+  }
+}
+
+@keyframes fabPulse {
+  0%   { box-shadow: 0 0 0 0   color-mix(in srgb, var(--brand-primary, #FF6B35) 55%, transparent); }
+  70%  { box-shadow: 0 0 0 14px color-mix(in srgb, var(--brand-primary, #FF6B35) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0   color-mix(in srgb, var(--brand-primary, #FF6B35) 0%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .support-fab { transition: none; }
+  .support-fab__pulse { animation: none; }
+}

@@ -1,0 +1,29 @@
+.score-ring {
+  display: flex; flex-direction: column; align-items: center;
+  background: #1a1e1b; border: 1px solid #2a2d2a; border-radius: 14px;
+  padding: 20px 18px 18px; margin-bottom: 14px;
+
+  &--good { color: var(--brand-primary, #2dee88); }
+  &--warn { color: #f5b544; }
+  &--bad  { color: #ef4444; }
+
+  &__svg { width: 128px; height: 128px; }
+  &__meta { text-align: center; margin-top: 6px; }
+  &__band { font-size: 15px; font-weight: 700; color: currentColor; }
+  &__caption { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+
+  &__tips { list-style: none; padding: 0; margin: 14px 0 0; width: 100%; display: flex; flex-direction: column; gap: 6px; }
+  &__tip {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px;
+    background: #111412; font-size: 13px; color: #d1d5db;
+    &--done { opacity: .55; text-decoration: line-through; }
+  }
+  &__bullet {
+    width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+    background: rgba(45, 238, 136, .12); color: var(--brand-primary, #2dee88);
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;
+  }
+  &__tip--done &__bullet { background: rgba(45, 238, 136, .25); }
+  &__tip-label { flex: 1; }
+  &__tip-pts { font-size: 11px; font-weight: 700; color: #6b7280; }
+}

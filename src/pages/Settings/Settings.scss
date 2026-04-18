@@ -1,19 +1,66 @@
-.stg-page { padding: 16px; max-width: 430px; margin: 0 auto; }
-.stg-hdr { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 700; margin-bottom: 16px; }
-.stg-back { font-size: 22px; cursor: pointer; line-height: 1; }
-.stg-card { background: #1a1e1b; border-radius: 12px; overflow: hidden; }
-.stg-row {
-  display: flex; align-items: center; justify-content: space-between; padding: 15px 18px;
-  font-size: 14px; font-weight: 500; cursor: pointer; transition: background .2s;
-  &:hover { background: #242826; }
-  &:not(:last-child) { border-bottom: 1px solid #2a2d2a; }
-  &__label { flex: 1; }
-  &__value { color: #9ca3af; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.stg2-page { padding: 16px 16px 48px; max-width: 460px; margin: 0 auto; }
+.stg2-hdr { display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+  h1 { font-size: 18px; font-weight: 700; margin: 0; }
 }
-.stg-arrow { color: #6b7280; font-size: 22px; font-weight: 300; }
-.stg-toggle {
-  width: 44px; height: 24px; border-radius: 12px; background: #3a3d3a; position: relative; cursor: pointer; transition: background .2s; flex-shrink: 0;
+.stg2-back {
+  appearance: none; border: none; background: transparent; color: inherit;
+  font-size: 26px; cursor: pointer; line-height: 1; padding: 0 4px;
+}
+.stg2-section-title {
+  font-size: 11px; font-weight: 700; color: #6b7280; letter-spacing: .8px;
+  text-transform: uppercase; padding: 6px 4px; margin: 14px 0 6px;
+}
+.stg2-card {
+  background: #1a1e1b; border: 1px solid #2a2d2a; border-radius: 14px;
+  padding: 14px 16px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 12px;
+}
+.stg2-field {
+  display: flex; flex-direction: column; gap: 6px;
+  > span { font-size: 12px; color: #9ca3af; font-weight: 500; }
+  &--row { flex-direction: row; align-items: center; justify-content: space-between;
+    > span { font-size: 14px; color: #fff; font-weight: 500; }
+  }
+  &__input {
+    height: 42px; border: 1px solid #3a3d3a; background: #111412; color: #fff;
+    border-radius: 10px; font-size: 14px; padding: 0 14px; outline: none; box-sizing: border-box;
+    &:focus { border-color: var(--brand-primary, #2dee88); }
+  }
+}
+.stg2-theme {
+  display: flex; align-items: center; gap: 8px; font-size: 13px; color: #fff;
+  background: #111412; padding: 6px 12px; border-radius: 20px; border: 1px solid #2a2d2a;
+}
+.stg2-soon {
+  font-size: 9px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+  color: #f5b544; background: rgba(245, 181, 68, .12); padding: 2px 6px; border-radius: 4px;
+}
+.stg2-link {
+  appearance: none; border: 1px solid #3a3d3a; background: transparent; color: #fff;
+  font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 20px; cursor: pointer;
+  &:hover { background: #242826; border-color: var(--brand-primary, #2dee88); }
+  &--bad { color: #ef4444; border-color: rgba(239, 68, 68, .4);
+    &:hover { background: rgba(239, 68, 68, .08); border-color: #ef4444; }
+  }
+}
+.stg2-arrow { color: #6b7280; font-size: 22px; font-weight: 300; }
+
+.stg2-toggle {
+  width: 40px; height: 22px; border-radius: 12px; background: #3a3d3a; position: relative; cursor: pointer; transition: background .2s;
   &.on { background: var(--brand-primary, #2dee88); }
-  &__dot { width: 20px; height: 20px; border-radius: 50%; background: #fff; position: absolute; top: 2px; left: 2px; transition: transform .2s; }
-  &.on .stg-toggle__dot { transform: translateX(20px); }
+  &__dot { width: 18px; height: 18px; border-radius: 50%; background: #fff; position: absolute; top: 2px; left: 2px; transition: transform .2s; }
+  &.on .stg2-toggle__dot { transform: translateX(18px); }
+}
+
+.stg2-warn {
+  display: flex; flex-direction: column; gap: 12px; padding-bottom: 12px;
+  p { font-size: 13px; color: #d1d5db; line-height: 1.5; margin: 0; }
+  &__actions { display: flex; gap: 10px; margin-top: 6px; }
+  &__btn {
+    flex: 1; height: 44px; border: 1px solid #3a3d3a; border-radius: 10px;
+    background: transparent; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    &:hover { background: #242826; }
+    &--bad { color: #fff; border-color: #ef4444; background: rgba(239, 68, 68, .12);
+      &:hover { background: rgba(239, 68, 68, .25); }
+    }
+  }
 }

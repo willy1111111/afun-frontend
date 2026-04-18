@@ -1,34 +1,166 @@
-.reg-page {
-  min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-  background: #111412; color: #fff; padding: 0 20px; font-family: 'Inter', sans-serif;
-}
-.reg-logo {
-  font-family: 'Alumni Sans', sans-serif; font-weight: 800; font-size: 56px;
-  background: linear-gradient(135deg, var(--brand-primary, #2dee88), #96e974); -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: 2px; margin: 48px 0 36px;
-}
-.reg-box { width: 100%; max-width: 430px; }
-.reg-box h1 { text-align: center; font-size: 28px; margin-bottom: 28px; }
-.input-wrap {
-  display: flex; align-items: center; background: #242626; border-radius: 12px;
-  height: 48px; padding: 0 16px; margin-bottom: 16px; transition: outline .2s;
-  &:focus-within { outline: 2px solid var(--brand-primary, #2dee88); outline-offset: 2px; }
-  input { flex: 1; background: none; border: none; outline: none; color: #fff; font-size: 15px;
-    &::placeholder { color: #6b7280; }
-  }
-  .toggle { background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 15px;
-    &:hover { color: #fff; }
+@import '../Login/Login.scss';
+
+/* ----- Register-specific additions (PRD §9) ----- */
+
+/* Helper / hint copy under inputs and under loading CTAs. */
+.auth-helper {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+
+  &--center {
+    text-align: center;
+    margin-top: 10px;
   }
 }
-.reg-error { color: #ef4444; font-size: 13px; margin-bottom: 12px; }
-.reg-btn {
-  width: 100%; height: 52px; border: none; border-radius: 8px; font-size: 16px; font-weight: 700;
-  background: linear-gradient(135deg, var(--brand-primary, #2dee88), #96e974); color: #111412; cursor: pointer;
-  margin-top: 4px; transition: all .2s;
-  &:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(45,238,136,.3); }
-  &:disabled { opacity: .6; pointer-events: none; }
+
+/* Password rules block (shown BEFORE input per PRD §9.4). */
+.auth-rules {
+  list-style: none;
+  padding: 10px 12px;
+  margin: 0 0 14px;
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-default);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+
+  li {
+    position: relative;
+    padding-left: 16px;
+    &::before {
+      content: '•';
+      position: absolute;
+      left: 4px;
+      color: var(--brand-primary, #FF6B35);
+      font-weight: 700;
+    }
+  }
 }
-.reg-footer {
-  margin-top: 24px; text-align: center; font-size: 14px; color: #9ca3af;
-  a { color: var(--brand-primary, #2dee88); font-weight: 600; text-decoration: none; margin-left: 6px; }
+
+/* Reward card on step 3 (handoff). Brighter than generic auth-success__prize:
+   this is THE reward the user just earned. */
+.reg-reward-card {
+  width: 100%;
+  max-width: 360px;
+  padding: 18px 18px 16px;
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(circle at 80% 15%, rgba(255, 255, 255, 0.38) 0%, transparent 55%),
+    linear-gradient(135deg, var(--gold-jackpot, #F7B500), #ffca43);
+  color: #2a1c00;
+  box-shadow: 0 10px 26px rgba(247, 181, 0, 0.4);
+  margin-bottom: 18px;
+  text-align: left;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  &__badge {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: rgba(42, 28, 0, 0.18);
+    padding: 3px 8px;
+    border-radius: var(--radius-full);
+  }
+  &__gift {
+    font-size: 24px;
+    line-height: 1;
+  }
+  &__amount {
+    font-size: 22px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+  &__sub {
+    font-size: 12px;
+    opacity: 0.82;
+    font-weight: 600;
+  }
+
+  /* Tiered variant (PRD §7.2.A): 3-layer copy hierarchy. Pulls the
+     amount up to 26px, keeps sub prominent, dims note to 80% opacity. */
+  &--tiered {
+    .reg-reward-card__title {
+      font-size: 26px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      margin-bottom: 6px;
+      letter-spacing: -0.01em;
+    }
+    .reg-reward-card__sub {
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0.92;
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+    .reg-reward-card__note {
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0.8;
+      line-height: 1.4;
+    }
+  }
+}
+
+/* New-user benefit list (PRD §9.5 "新人权益说明"). */
+.reg-benefits {
+  width: 100%;
+  max-width: 360px;
+  list-style: none;
+  padding: 12px 14px;
+  margin: 0 0 18px;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  font-size: 13px;
+  color: var(--color-text-primary);
+  line-height: 1.7;
+  text-align: left;
+
+  li {
+    position: relative;
+    padding-left: 22px;
+
+    &::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--color-success, #22c55e);
+      font-weight: 800;
+    }
+  }
+}
+
+/* Stacked primary/secondary CTAs on the handoff screen. */
+.reg-cta-stack {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+
+  /* Ensure 44px tap target per PRD §12.3. */
+  .auth-btn { min-height: 52px; }
+}
+
+.reg-unlock-hint {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  max-width: 320px;
+  text-align: center;
+  margin: 4px 0 0;
 }

@@ -1,0 +1,241 @@
+// LiveChatSheet — portal-rendered chat inside a BottomSheet.
+
+.lcs {
+  display: flex;
+  flex-direction: column;
+  min-height: 420px;
+  max-height: 70vh;
+
+  &--min {
+    min-height: 0;
+    max-height: none;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 4px 10px;
+    border-bottom: 1px solid var(--color-border-default);
+    margin-bottom: 10px;
+  }
+
+  &__identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  &__avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--brand-primary, #FF6B35), #96e974);
+    color: #111;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 15px;
+  }
+
+  &__name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  &__status {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-success);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-success) 35%, transparent);
+  }
+
+  &__controls {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  &__ctrl {
+    appearance: none;
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border-default);
+    color: var(--color-text-secondary);
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background var(--dur-fast);
+
+    &:hover { background: var(--color-bg-elevated); color: var(--color-text-primary); }
+  }
+
+  // --- Telegram deep-link banner ---
+  &__tg {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(41, 182, 246, 0.18), rgba(41, 182, 246, 0.06));
+    border: 1px solid rgba(41, 182, 246, 0.35);
+    color: var(--color-text-primary);
+    text-decoration: none;
+    margin-bottom: 10px;
+    transition: transform var(--dur-xs, 100ms) var(--ease-out-quad);
+
+    &:active { transform: scale(0.98); }
+  }
+
+  &__tg-ico {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #29b6f6;
+    color: #fff;
+    display: grid;
+    place-items: center;
+
+    svg { width: 18px; height: 18px; }
+  }
+
+  &__tg-copy {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    strong { font-size: 13px; }
+    span { font-size: 11px; color: var(--color-text-secondary); }
+  }
+
+  &__tg-arrow {
+    font-size: 18px;
+    color: #29b6f6;
+  }
+
+  // --- Transcript ---
+  &__scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 4px 2px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 180px;
+  }
+
+  &__bubble {
+    max-width: 82%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    word-wrap: break-word;
+    animation: lcsFadeIn var(--dur-normal) var(--ease-out-quart);
+
+    &--bot {
+      align-self: flex-start;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border-default);
+      border-bottom-left-radius: 4px;
+      color: var(--color-text-primary);
+    }
+
+    &--user {
+      align-self: flex-end;
+      background: var(--brand-primary, #FF6B35);
+      border-bottom-right-radius: 4px;
+      color: #111;
+      font-weight: 600;
+    }
+  }
+
+  @keyframes lcsFadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  // --- Quick replies ---
+  &__quick {
+    display: flex;
+    gap: 6px;
+    padding: 6px 0 10px;
+    flex-wrap: wrap;
+  }
+
+  &__chip {
+    appearance: none;
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border-default);
+    color: var(--color-text-primary);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--dur-fast), background var(--dur-fast);
+
+    &:hover {
+      border-color: var(--brand-primary, #FF6B35);
+      background: var(--color-bg-elevated);
+    }
+  }
+
+  // --- Composer ---
+  &__compose {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px solid var(--color-border-default);
+  }
+
+  &__input {
+    flex: 1 1 auto;
+    appearance: none;
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border-default);
+    border-radius: 999px;
+    padding: 10px 16px;
+    color: var(--color-text-primary);
+    font-size: 13px;
+    outline: none;
+    transition: border-color var(--dur-fast);
+
+    &::placeholder { color: var(--color-text-disabled); }
+    &:focus { border-color: var(--brand-primary, #FF6B35); }
+  }
+
+  &__send {
+    flex: 0 0 auto;
+    appearance: none;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--brand-primary, #FF6B35);
+    color: #111;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform var(--dur-xs, 100ms) var(--ease-out-quad);
+
+    svg { width: 18px; height: 18px; }
+    &:active:not(:disabled) { transform: scale(0.93); }
+    &:disabled { opacity: 0.45; cursor: not-allowed; }
+  }
+}

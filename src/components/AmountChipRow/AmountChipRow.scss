@@ -1,0 +1,57 @@
+.amount-chip-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+
+  &__chip {
+    min-height: 56px;
+    padding: 10px 12px;
+    background: var(--color-bg-card, #242626);
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg, 12px);
+    color: var(--color-text-primary, #fff);
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: transform var(--dur-fast, 140ms) var(--ease-out-quad), background var(--dur-fast, 140ms) var(--ease-out-quad), border-color var(--dur-fast, 140ms) var(--ease-out-quad);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &.is-active {
+      background: var(--brand-primary, #FF6B35);
+      color: #0F1116;
+      border-color: var(--brand-primary, #FF6B35);
+    }
+
+    // When a bonus hint is rendered, stack label + hint vertically and
+    // let the chip breathe a little more.
+    &.has-hint {
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 10px;
+      min-height: 64px;
+    }
+  }
+
+  &__chip-label { display: inline-block; }
+
+  &__chip-hint {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: var(--gold-jackpot, #F7B500);
+    line-height: 1;
+
+    .is-active & {
+      color: #0F1116;
+      opacity: 0.85;
+    }
+  }
+}

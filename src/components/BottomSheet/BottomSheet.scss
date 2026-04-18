@@ -1,0 +1,92 @@
+// BottomSheet — portal-rendered modal sheet (spec §5)
+.bottom-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  pointer-events: none; // individual layers re-enable
+
+  &__backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--sheet-backdrop);
+    opacity: 0;
+    pointer-events: auto;
+    transition: opacity var(--dur-normal) var(--ease-out-quart);
+  }
+
+  &__panel {
+    position: relative;
+    z-index: 1;
+    background: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+    border-radius: var(--sheet-radius);
+    box-shadow: var(--sheet-shadow);
+    padding: 8px 16px calc(20px + var(--safe-bottom));
+    pointer-events: auto;
+    transform: translateY(100%);
+    transition: transform var(--dur-normal) var(--ease-out-quart);
+    max-height: calc(100vh - 48px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+
+    &--auto  { max-height: calc(90vh - 48px); }
+    &--half  { max-height: 50vh; }
+    &--full  { max-height: calc(100vh - 24px); }
+  }
+
+  &__handle-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 6px 0 8px;
+    cursor: grab;
+    touch-action: none;
+    &:active { cursor: grabbing; }
+  }
+
+  &__handle {
+    display: block;
+    width: 44px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--color-text-disabled);
+    opacity: 0.8;
+  }
+
+  &__title {
+    margin: 4px 4px 12px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  &__body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  // --- Visible state ---
+  &--open {
+    .bottom-sheet__backdrop { opacity: 1; }
+    .bottom-sheet__panel { transform: translateY(0); }
+  }
+
+  // --- Exit animation keeps existing transition; --closed is the stable
+  //     initial state before open triggers a rerender. ---
+  &--closed {
+    .bottom-sheet__backdrop { opacity: 0; }
+    .bottom-sheet__panel { transform: translateY(100%); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-sheet__panel,
+  .bottom-sheet__backdrop {
+    transition: opacity var(--dur-fast) linear;
+    transform: none !important;
+  }
+}

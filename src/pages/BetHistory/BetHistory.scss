@@ -1,26 +1,218 @@
-.bh { max-width: 430px; margin: 0 auto; padding: 0 0 24px; min-height: 100vh; background: #111412; }
-.bh-hdr { display: flex; align-items: center; gap: 12px; padding: 16px; font-size: 17px; font-weight: 600; }
-.bh-back { background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; padding: 0; }
-.bh-tabs { display: flex; gap: 0; border-bottom: 1px solid #2a2d2a; padding: 0 16px;
-  .bh-tab { flex: none; background: none; border: none; color: #9ca3af; font-size: 14px; padding: 10px 16px; cursor: pointer;
-    &.active { color: #fff; border-bottom: 2px solid var(--brand-primary, #2dee88); } } }
-.bh-ranges { display: flex; gap: 8px; padding: 12px 16px;
-  .bh-range { padding: 6px 14px; border-radius: 20px; border: 1px solid #3a3d3a; background: transparent; color: #9ca3af; font-size: 12px; cursor: pointer;
-    &.active { background: var(--brand-primary, #2dee88); color: #111412; border-color: var(--brand-primary, #2dee88); font-weight: 600; } } }
-.bh-summary { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; padding: 0 16px 12px; text-align: center;
-  > div { background: #242626; border-radius: 10px; padding: 12px 8px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; font-weight: 700; }
-  &__lbl { font-size: 11px; color: #9ca3af; font-weight: 400; } .win { color: var(--brand-primary, #2dee88); } .lose { color: #fc0048; } }
-.bh-list { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
-.bh-item { display: flex; justify-content: space-between; background: #242626; border-radius: 12px; padding: 14px 16px;
-  &__left { display: flex; flex-direction: column; gap: 3px; }
-  &__game { font-size: 15px; font-weight: 600; }
-  &__vendor { font-size: 12px; color: #9ca3af; }
-  &__time { font-size: 11px; color: #6b7280; }
-  &__right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-  &__bet { font-size: 13px; color: #9ca3af; }
-  &__pnl { font-size: 16px; font-weight: 700; &.win { color: var(--brand-primary, #2dee88); } &.lose { color: #fc0048; } }
-  &__status { font-size: 11px; padding: 2px 10px; border-radius: 10px; font-weight: 600;
-    &.win { background: rgba(45,238,136,.15); color: var(--brand-primary, #2dee88); } &.lose { background: rgba(252,0,72,.15); color: #fc0048; }
-    &.pending { background: rgba(251,191,36,.15); color: #fbbf24; } } }
-.bh-empty { text-align: center; color: #6b7280; padding: 60px 16px; font-size: 14px; }
-.bh-footer { display: flex; justify-content: space-between; padding: 16px; color: #9ca3af; font-size: 13px; border-top: 1px solid #2a2d2a; margin-top: 12px; }
+.bh-page {
+  padding: 16px 16px calc(32px + var(--safe-bottom, 0px));
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100%;
+  background: var(--color-bg-primary, #0F1116);
+
+  &__hdr {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+
+    h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--color-text-primary, #fff);
+      margin: 0;
+    }
+  }
+  &__back {
+    all: unset;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--color-text-primary, #fff);
+    padding: 4px 8px 4px 0;
+  }
+
+  &__tabs {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--color-divider, #2a2d2a);
+    margin-bottom: 10px;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+  }
+  &__tab {
+    all: unset;
+    flex: 1 0 auto;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-secondary, #9ca3af);
+    text-align: center;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: color var(--dur-fast, 140ms) var(--ease-out-quad), border-color var(--dur-fast, 140ms) var(--ease-out-quad);
+
+    &.is-active {
+      color: var(--brand-primary, #FF6B35);
+      border-bottom-color: var(--brand-primary, #FF6B35);
+    }
+  }
+
+  &__subfilters {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  &__select {
+    background: var(--color-bg-card, #242626);
+    border: 1px solid var(--color-border-default, #2a2e2b);
+    border-radius: 10px;
+    color: var(--color-text-primary, #fff);
+    padding: 8px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    color-scheme: dark;
+  }
+  &__ranges { display: flex; gap: 8px; }
+  &__range {
+    all: unset;
+    padding: 6px 14px;
+    border-radius: 99px;
+    border: 1px solid var(--color-border-default, #2a2e2b);
+    background: transparent;
+    color: var(--color-text-secondary, #9ca3af);
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background var(--dur-fast, 140ms) var(--ease-out-quad), color var(--dur-fast, 140ms) var(--ease-out-quad);
+
+    &.is-active {
+      background: var(--brand-primary, #FF6B35);
+      color: #0F1116;
+      border-color: var(--brand-primary, #FF6B35);
+      font-weight: 700;
+    }
+  }
+
+  &__summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+
+    > div {
+      background: var(--color-bg-card, #242626);
+      border-radius: var(--radius-lg, 12px);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: center;
+    }
+  }
+  &__summary-lbl { font-size: 11px; color: var(--color-text-secondary, #9ca3af); }
+  &__summary-val {
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-primary, #fff);
+
+    &.is-win { color: var(--win-green, #22C55E); }
+    &.is-lose { color: var(--loss-red, #EF4444); }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  &__skeleton { display: flex; flex-direction: column; gap: 10px; }
+  &__skeleton-row {
+    height: 72px;
+    border-radius: var(--radius-lg, 12px);
+    background: linear-gradient(90deg, #1e2120 25%, #262a29 37%, #1e2120 63%);
+    background-size: 400% 100%;
+    animation: bh-shimmer 1.4s infinite;
+  }
+  &__sentinel { height: 1px; }
+  &__loading-more, &__end {
+    text-align: center;
+    color: var(--color-text-secondary, #9ca3af);
+    padding: 16px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  &__error {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    background: rgba(239, 68, 68, 0.08);
+    color: var(--loss-red, #ef4444);
+    font-size: 13px;
+    button {
+      all: unset;
+      text-decoration: underline;
+      cursor: pointer;
+      font-weight: 600;
+    }
+  }
+}
+
+@keyframes bh-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* -----------------------------------------------------------------------
+   First-play PRD §13.2B — latest-bet highlight.
+   Wraps each BetRow so the freshest record can be visually anchored
+   when a user lands here right after their first game. Uses a gold
+   glow + chip so it's obvious without changing the BetRow internals.
+   ----------------------------------------------------------------------- */
+
+.bh-page__row {
+  position: relative;
+  /* Non-latest rows are passive — just a container for consistent DOM */
+  & + & { margin-top: 0; } /* BetRow owns its own spacing */
+
+  &--latest {
+    border-radius: var(--radius-lg, 14px);
+    /* Subtle gold glow rather than a hard border so it reads as "new"
+       rather than "warning". Padding-left 4px compensates for the chip
+       anchor so the BetRow content still aligns with the rest. */
+    box-shadow: 0 0 0 2px rgba(247, 181, 0, 0.55),
+                0 8px 22px rgba(247, 181, 0, 0.18);
+    background: rgba(247, 181, 0, 0.06);
+    animation: bh-latest-glow 1.4s ease-out 2;
+    scroll-margin-top: 80px;
+  }
+}
+
+.bh-page__latest-chip {
+  position: absolute;
+  top: -8px;
+  left: 12px;
+  z-index: 2;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-radius: 999px;
+  background: var(--gold-jackpot, #F7B500);
+  color: #1a1a1a;
+  box-shadow: 0 2px 8px rgba(247, 181, 0, 0.35);
+}
+
+@keyframes bh-latest-glow {
+  0%   { box-shadow: 0 0 0 0 rgba(247, 181, 0, 0.85),
+                     0 8px 22px rgba(247, 181, 0, 0.3); }
+  100% { box-shadow: 0 0 0 12px rgba(247, 181, 0, 0),
+                     0 8px 22px rgba(247, 181, 0, 0.18); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh-page__row--latest { animation: none !important; }
+}

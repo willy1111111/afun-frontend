@@ -2,9 +2,9 @@
 // Extracted from Figma Design System | PAGCOR Licensed Platform
 :root {
   // === Color System ===
-  --color-primary: var(--brand-primary, #2dee88);
+  --color-primary: var(--brand-primary, #FF6B35);
   --color-primary-light: #96e974;
-  --color-gradient: linear-gradient(135deg, var(--brand-primary, #2dee88), #96e974);
+  --color-gradient: linear-gradient(135deg, var(--brand-primary, #FF6B35), #96e974);
   --color-bg-primary: #111412;
   --color-bg-secondary: #1a1e1b;
   --color-bg-card: #242626;
@@ -13,16 +13,16 @@
   --color-text-primary: #ffffff;
   --color-text-secondary: #9ca3af;
   --color-text-disabled: #4b5563;
-  --color-text-amount: var(--brand-primary, #2dee88);
+  --color-text-amount: var(--brand-primary, #FF6B35);
   --color-success: #22c55e;
   --color-error: #ef4444;
   --color-warning: #f59e0b;
   --color-info: #3b82f6;
   --color-hot: #fc0048;
   --color-border-default: #2a2e2b;
-  --color-border-focus: var(--brand-primary, #2dee88);
+  --color-border-focus: var(--brand-primary, #FF6B35);
   --color-overlay: rgba(0, 0, 0, 0.7);
-  --color-nav-active: var(--brand-primary, #2dee88);
+  --color-nav-active: var(--brand-primary, #FF6B35);
   --color-nav-inactive: #666666;
   --color-badge-age: #eeb31b;
   --color-social-facebook: #1877f2;
@@ -67,6 +67,59 @@
   --card-gap: 12px;
   --game-grid-cols: 3;
   --game-card-ratio: 4 / 5;
+
+  // === Gamification (BC.Game-inspired) ===
+  --gold-jackpot: #F7B500;
+  --gold-jackpot-glow: rgba(247, 181, 0, 0.25);
+  --gold-xp: #FFD166;
+  --gold-xp-dim: rgba(255, 209, 102, 0.5);
+  --gradient-medal-bronze: linear-gradient(135deg, #CD7F32, #8B4513);
+  --gradient-medal-silver: linear-gradient(135deg, #C0C0C0, #808080);
+  --gradient-medal-gold: linear-gradient(135deg, #FFD700, #DAA520);
+  --gradient-medal-diamond: linear-gradient(135deg, #B9F2FF, #00CED1);
+
+  // === Win signals ===
+  --win-green: #00D26A;
+  --win-green-glow: rgba(0, 210, 106, 0.25);
+  --loss-red: var(--color-error);
+
+  // === Motion ===
+  --ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --dur-instant: 60ms;
+  --dur-fast: 140ms;
+  --dur-normal: 220ms;
+  --dur-slow: 360ms;
+
+  // === Tiles ===
+  --tile-aspect: 3 / 4;
+  --tile-radius: var(--radius-lg);
+  --tile-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  --tile-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 2px var(--brand-primary);
+  --tile-grid-gap: var(--space-2);
+
+  // === Bottom nav ===
+  --bottom-nav-height: 56px;
+  --bottom-nav-bg: rgba(17, 20, 18, 0.96);
+  --bottom-nav-indicator: var(--brand-primary);
+  --bottom-nav-blur: saturate(180%) blur(12px);
+
+  // === Sheets / Drawers ===
+  --sheet-radius: 20px 20px 0 0;
+  --sheet-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45);
+  --sheet-backdrop: rgba(0, 0, 0, 0.6);
+
+  // === Safe-area ===
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  // === Legacy aliases (do not remove — consumed by older components) ===
+  // Keep --color-hot, --color-nav-active etc. as-is. If any legacy
+  // component still reads the old green, BrandContext's runtime override
+  // still makes it correct — so no cascading edits needed in this pass.
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -115,4 +168,20 @@ a { color: inherit; text-decoration: none; }
   background: var(--color-bg-card);
   border-radius: var(--border-radius);
   overflow: hidden;
+}
+
+// §10 #50: global reduced-motion kill switch — every animation/transition
+// yields to opacity/instant for users with prefers-reduced-motion:reduce.
+// Components can opt out per-element using the `@mixin no-motion` below.
+@mixin no-motion {
+  @media (prefers-reduced-motion: reduce) {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+// Global baseline applied to anchors, buttons, banner track, and ticker
+// marquee. Specific component files add more targeted rules where needed.
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }

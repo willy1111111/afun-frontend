@@ -1,0 +1,434 @@
+/* Welcome / registration-success landing page (PRD §10).
+ *
+ * Independent route. Renders without the app Layout so it feels like a
+ * "post-signup moment" — single purpose, strong CTA. Shares auth visual
+ * grammar with Register step 3 (success check, gold bonus card) but is
+ * a standalone, shareable URL users can hit directly (or land on after
+ * /register redirects).
+ */
+
+.welcome-shell {
+  min-height: 100vh;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-family);
+  padding: 0 0 calc(36px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* Guest variant — hard state split per V1 review: a not-logged-in user
+   lands here with no mixed success signals. Compact single-card layout
+   centered vertically. */
+.welcome-shell--guest {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.welcome-guest-card {
+  max-width: 360px;
+  width: 100%;
+  background: var(--color-bg-card);
+  border-radius: var(--radius-2xl, 20px);
+  padding: 32px 24px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+
+  &__icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+
+  &__title {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0 0 8px;
+    color: var(--color-text-primary);
+  }
+
+  &__subtitle {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+    margin: 0 0 24px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    .welcome-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+  }
+}
+
+/* ---------- A. Hero success state ---------- */
+
+.welcome-hero {
+  padding: 36px 20px 12px;
+  text-align: center;
+  position: relative;
+}
+
+.welcome-check {
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: radial-gradient(circle at 50% 50%,
+    var(--gold-jackpot-glow, rgba(247, 181, 0, 0.25)) 0%,
+    transparent 70%);
+
+  /* inner check bubble */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #22C55E, #16A34A);
+    box-shadow:
+      0 6px 18px rgba(34, 197, 94, 0.35),
+      0 0 0 4px rgba(34, 197, 94, 0.12);
+    animation: welcome-check-scale 400ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+
+  svg {
+    width: 40px;
+    height: 40px;
+    position: relative;
+    z-index: 1;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 50;
+    stroke-dashoffset: 50;
+    animation: welcome-check-draw 400ms 220ms ease-out forwards;
+  }
+}
+
+@keyframes welcome-check-scale {
+  0%   { transform: scale(0); opacity: 0; }
+  60%  { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes welcome-check-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.welcome-title {
+  font-size: 26px;
+  font-weight: 800;
+  margin: 0 0 6px;
+  letter-spacing: -0.01em;
+}
+.welcome-subtitle {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  margin: 0 0 4px;
+}
+
+/* ---------- B. Reward card ---------- */
+
+.welcome-rewards {
+  margin: 22px 16px 18px;
+  padding: 18px 18px 16px;
+  border-radius: var(--radius-xl, 18px);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg,
+    var(--gold-jackpot, #F7B500) 0%,
+    #F7851F 55%,
+    #EF4444 110%);
+  color: #1a1a1a;
+  box-shadow:
+    0 12px 28px rgba(247, 181, 0, 0.25),
+    0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+
+  &::before, &::after {
+    content: '';
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  &::before {
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.35), transparent 70%);
+    top: -40px; right: -20px;
+  }
+  &::after {
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent 70%);
+    bottom: -60px; left: -30px;
+  }
+}
+
+.welcome-rewards__row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+
+  & + & {
+    border-top: 1px dashed rgba(26, 26, 26, 0.2);
+    margin-top: 2px;
+  }
+}
+
+.welcome-rewards__icon {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  color: #EF4444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.welcome-rewards__text {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+
+  & > em {
+    display: block;
+    font-style: normal;
+    font-weight: 800;
+    font-size: 18px;
+    margin-top: 2px;
+  }
+}
+
+.welcome-rewards__sparkles {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  font-size: 14px;
+  opacity: 0.7;
+  pointer-events: none;
+  letter-spacing: 2px;
+}
+
+/* Tiered variant (PRD §7.2.A + §9.2 B): 3-layer reward copy.
+   - title: 26px bold (amount credited)
+   - sub:   14px semi-bold (first-deposit upsell)
+   - note:  12px at 80% opacity (unlock hint)
+   Padding + isolation so copy doesn't clash with the decorative
+   radial blobs on the card. */
+.welcome-rewards--tiered {
+  padding: 20px 20px 18px;
+  text-align: left;
+  min-height: 120px;
+}
+
+.welcome-rewards__title {
+  position: relative;
+  z-index: 1;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 6px;
+}
+
+.welcome-rewards__sub {
+  position: relative;
+  z-index: 1;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  opacity: 0.92;
+  margin-bottom: 6px;
+}
+
+.welcome-rewards__note {
+  position: relative;
+  z-index: 1;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  opacity: 0.8;
+}
+
+/* ---------- C. Primary CTA ---------- */
+
+.welcome-actions {
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.welcome-btn {
+  width: 100%;
+  height: 52px;
+  border-radius: var(--radius-lg, 14px);
+  border: none;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--dur-fast, 120ms) ease,
+              box-shadow var(--dur-fast, 120ms) ease,
+              background-color var(--dur-fast, 120ms) ease;
+
+  &:active { transform: translateY(1px); }
+
+  &--primary {
+    color: #fff;
+    background: var(--brand-primary, #FF6B35);
+    box-shadow: 0 10px 22px rgba(255, 107, 53, 0.35);
+
+    &:hover { filter: brightness(1.05); }
+  }
+
+  &--ghost {
+    color: var(--color-text-primary);
+    background: transparent;
+    border: 1.5px solid var(--color-border, rgba(255, 255, 255, 0.12));
+
+    &:hover { background: var(--color-bg-card); }
+  }
+}
+
+/* ---------- E. Recommended games ---------- */
+
+.welcome-games {
+  margin-top: 26px;
+  padding: 0 16px;
+}
+.welcome-games__title {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+.welcome-games__hint {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin: 0 0 12px;
+}
+
+.welcome-games__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.welcome-game {
+  border: none;
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg, 14px);
+  overflow: hidden;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  position: relative;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: transform var(--dur-fast, 120ms) ease,
+              box-shadow var(--dur-fast, 120ms) ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32),
+                0 0 0 2px var(--brand-primary, #FF6B35);
+  }
+  &:active { transform: translateY(0); }
+}
+
+.welcome-game__imgwrap {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: linear-gradient(135deg, #1f2937, #111827);
+  position: relative;
+  overflow: hidden;
+}
+.welcome-game__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.welcome-game__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  opacity: 0.6;
+}
+
+.welcome-game__meta {
+  padding: 8px 10px 10px;
+}
+.welcome-game__title {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.welcome-game__vendor {
+  display: block;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.welcome-games__skeleton {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+
+  > div {
+    aspect-ratio: 3 / 4.6;
+    border-radius: var(--radius-lg, 14px);
+    background: linear-gradient(90deg,
+      var(--color-bg-card) 0%,
+      rgba(255, 255, 255, 0.04) 50%,
+      var(--color-bg-card) 100%);
+    background-size: 200% 100%;
+    animation: welcome-shimmer 1.2s infinite linear;
+  }
+}
+
+@keyframes welcome-shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-check::before,
+  .welcome-check svg,
+  .welcome-games__skeleton > div {
+    animation: none !important;
+  }
+}

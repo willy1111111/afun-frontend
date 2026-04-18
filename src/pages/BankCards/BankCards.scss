@@ -1,0 +1,234 @@
+/* Bank Cards page — `/profile/bank-cards`.
+ *
+ * Mobile-first (stacked list + floating add FAB). Visuals borrow the BC.Game
+ * "stacked card" treatment: tinted gradient tile, big last-4, bank logo,
+ * default chip. No new deps — pure CSS.
+ */
+
+.bank-cards {
+  --bc-radius: 14px;
+  --bc-gap: 12px;
+  padding: 12px 16px 96px;
+  min-height: calc(100vh - 56px);
+
+  &__hdr {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0 14px;
+    position: sticky;
+    top: 0;
+    background: var(--bg-base, #0b0f14);
+    z-index: 2;
+  }
+
+  &__back {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    color: var(--text-primary, #fff);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  &__title {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+    color: var(--text-primary, #fff);
+  }
+
+  &__empty {
+    text-align: center;
+    padding: 48px 16px;
+    color: var(--text-secondary, #8b95a7);
+
+    p { margin: 8px 0; }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bc-gap);
+  }
+
+  &__fab {
+    position: fixed;
+    right: 16px;
+    bottom: 72px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: none;
+    background: var(--brand-primary, #2dee88);
+    color: #0b0f14;
+    font-size: 28px;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    z-index: 3;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 4px 0 8px;
+  }
+
+  &__type-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  &__type-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 18px 8px;
+    border-radius: var(--bc-radius);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text-primary, #fff);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+
+    &:hover { transform: translateY(-1px); }
+    &.is-active {
+      border-color: var(--brand-primary, #2dee88);
+      background: rgba(45, 238, 136, 0.08);
+    }
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__label {
+    font-size: 12px;
+    color: var(--text-secondary, #8b95a7);
+  }
+
+  &__input, &__select {
+    height: 44px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    color: var(--text-primary, #fff);
+    padding: 0 12px;
+    font-size: 15px;
+    outline: none;
+
+    &:focus { border-color: var(--brand-primary, #2dee88); }
+  }
+
+  &__submit {
+    height: 48px;
+    border-radius: 12px;
+    border: none;
+    background: var(--brand-primary, #2dee88);
+    color: #0b0f14;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+
+  &__form-error {
+    color: #ff6b6b;
+    font-size: 13px;
+  }
+}
+
+/* ── BankCardDisplay (the visual tile) ──────────────────── */
+
+.bank-card-display {
+  position: relative;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #1c2734 0%, #2a384a 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+  min-height: 120px;
+
+  &--bank      { background: linear-gradient(135deg, #0a4a7a 0%, #1772b8 100%); }
+  &--gcash     { background: linear-gradient(135deg, #0078d7 0%, #00aeef 100%); }
+  &--maya      { background: linear-gradient(135deg, #00c781 0%, #5fe088 100%); }
+  &--usdt      { background: linear-gradient(135deg, #26a17b 0%, #3dbd8e 100%); }
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.2px;
+  }
+
+  &__default-chip {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  &__number {
+    font-size: 18px;
+    letter-spacing: 2px;
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+  }
+
+  &__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-size: 12px;
+    opacity: 0.85;
+  }
+
+  &__actions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  &:hover &__actions { opacity: 1; }
+
+  &__action {
+    background: rgba(0, 0, 0, 0.35);
+    border: none;
+    color: #fff;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+  }
+}

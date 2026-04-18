@@ -1,0 +1,72 @@
+.favorite-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  cursor: pointer;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+  transition:
+    transform var(--dur-sm, 150ms) var(--ease-standard, ease),
+    color var(--dur-sm, 150ms) var(--ease-standard, ease),
+    background-color var(--dur-sm, 150ms) var(--ease-standard, ease);
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--brand-primary, #FF6B35);
+  }
+
+  &:hover:not(:disabled) {
+    transform: scale(1.08);
+    background: rgba(0, 0, 0, 0.7);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  &--sm { width: 22px; height: 22px; }
+  &--md { width: 28px; height: 28px; }
+  &--lg { width: 36px; height: 36px; }
+
+  &--sm .favorite-btn__icon { width: 14px; height: 14px; }
+  &--md .favorite-btn__icon { width: 18px; height: 18px; }
+  &--lg .favorite-btn__icon { width: 22px; height: 22px; }
+
+  &--active {
+    color: var(--brand-primary, #FF6B35);
+  }
+
+  &--busy {
+    opacity: 0.7;
+    cursor: progress;
+  }
+
+  &__icon {
+    display: block;
+  }
+}
+
+/* Mobile: always visible. Desktop: reveal on hover of the parent tile. */
+.game-tile__fav {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  pointer-events: auto;
+  opacity: 1;
+
+  @media (hover: hover) and (pointer: fine) {
+    opacity: 0;
+    transition: opacity var(--dur-md, 220ms) var(--ease-standard, ease);
+
+    .game-tile:hover &,
+    .game-tile:focus-within &,
+    &.game-tile__fav--active {
+      opacity: 1;
+    }
+  }
+}

@@ -1,85 +1,48 @@
-.afun-layout {
+// Layout shell (spec §3.5 safe-area rules)
+// Header is position:fixed with height 56px + safe-top; nav is position:fixed
+// with height var(--bottom-nav-height) + safe-bottom. Content reserves those
+// via padding so scroll passes *under* the blurred bars.
+
+.layout-root {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
 }
 
-.afun-header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--header-height);
-  background: var(--color-bg-secondary);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
-  z-index: 100;
-  border-bottom: 1px solid #2a2e2b;
-
-  &__logo { cursor: pointer; }
-
-  &__search {
-    background: none;
-    border: none;
-    color: #9ca3af;
-    cursor: pointer;
-    padding: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: color 0.2s;
-
-    &:hover {
-      color: var(--brand-primary, #2dee88);
-    }
-  }
-}
-
-.afun-content {
-  flex: 1;
-  padding-top: var(--header-height);
-  padding-bottom: var(--bottom-nav-height);
+.layout-content {
+  flex: 1 1 auto;
+  // 56px header + iOS notch. When the inset is 0 this collapses to 56px.
+  padding-top: calc(56px + var(--safe-top));
+  padding-bottom: calc(var(--bottom-nav-height) + var(--safe-bottom));
   min-height: 100vh;
 }
 
-.afun-footer {
-  background: #0d0f0e;
-  color: #4b5563;
-  font-size: 10px;
-  text-align: center;
-  padding: 12px;
-  padding-bottom: calc(12px + var(--bottom-nav-height));
+// iOS Safari honors env() only behind `max()`/`calc()` fallbacks on older
+// releases; this guard keeps content away from the home indicator on
+// browsers that expose the insets at all.
+@supports (padding: max(0px)) {
+  .layout-content {
+    padding-top: max(56px, calc(56px + env(safe-area-inset-top)));
+    padding-bottom: max(
+      var(--bottom-nav-height),
+      calc(var(--bottom-nav-height) + env(safe-area-inset-bottom))
+    );
+  }
 }
 
+// ---------------------------------------------------------------------------
+// Legacy selectors kept for any page that still targets the old Layout DOM.
+// We do NOT re-render the old `.afun-header / .afun-bottom-nav` elements, so
+// these rules only exist to keep stray `@extend` / manual `.afun-layout`
+// references compiling during the migration window.  TODO(A7): delete once
+// all consumers move off.
+// ---------------------------------------------------------------------------
+.afun-layout,
+.afun-header,
+.afun-content,
+.afun-footer,
 .afun-bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: var(--bottom-nav-height);
-  background: var(--color-bg-secondary);
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  border-top: 1px solid #2a2e2b;
-  z-index: 100;
-
-  &__item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    cursor: pointer;
-    color: var(--color-text-secondary);
-    transition: color 0.2s;
-
-    &.active {
-      color: var(--color-primary);
-    }
-  }
-
-  &__icon { font-size: 20px; }
-  &__label { font-size: 10px; font-weight: 500; }
+  // intentionally empty — shell is now .layout-root
 }

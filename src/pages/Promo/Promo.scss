@@ -1,20 +1,295 @@
-.promo {
-  padding: 16px; max-width: 1024px; margin: 0 auto;
-  &__heading { font-size: 20px; font-weight: 700; color: #fff; text-align: center; margin-bottom: 16px; }
-  &__cats { display: flex; gap: 20px; overflow-x: auto; margin-bottom: 20px; padding-bottom: 8px; scrollbar-width: none;
-    &::-webkit-scrollbar { display: none; } }
-  &__cat { font-size: 14px; font-weight: 600; color: #6b7280; white-space: nowrap; cursor: pointer; padding-bottom: 6px; border-bottom: 2px solid transparent; transition: .2s;
-    &:hover, &.active { color: var(--brand-primary, #2dee88); border-color: var(--brand-primary, #2dee88); } }
-  &__list { display: flex; flex-direction: column; gap: 20px; }
-  &__card { background: #1a1d1e; border-radius: 14px; overflow: hidden; transition: .2s;
-    &:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(45,238,136,.15); } }
-  &__banner { padding: 24px 20px; display: flex; flex-direction: column; gap: 4px; }
-  &__title { font-size: 20px; font-weight: 800; color: #fff; text-transform: uppercase; text-shadow: 0 2px 6px rgba(0,0,0,.3); }
-  &__sub { font-size: 13px; font-weight: 600; color: rgba(255,255,255,.85); }
-  &__body { padding: 16px 20px 20px; }
-  &__timer { font-size: 12px; color: #9ca3af; margin-bottom: 8px; }
-  &__countdown { font-weight: 700; color: var(--brand-primary, #2dee88); font-variant-numeric: tabular-nums; }
-  &__desc { font-size: 13px; color: #d1d5db; line-height: 1.5; margin-bottom: 16px; }
-  &__btn { width: 100%; padding: 14px; border: none; border-radius: 10px; background: var(--brand-primary, #2dee88); color: #111412; font-size: 15px; font-weight: 700; cursor: pointer; transition: .2s;
-    &:hover { background: #26d07a; transform: translateY(-1px); } }
+.promo-page {
+  padding: 16px 16px 40px;
+  max-width: 520px;
+  margin: 0 auto;
+  color: var(--color-text-primary);
+
+  &__header {
+    margin-bottom: 14px;
+  }
+
+  &__title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    margin: 0 0 2px;
+  }
+
+  &__lede {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    margin: 0;
+  }
+
+  &__filters {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    margin: 4px -16px 16px;
+    padding: 0 16px;
+
+    &::-webkit-scrollbar { display: none; }
+  }
+
+  &__filter {
+    flex: 0 0 auto;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border-default);
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+
+    &.is-active {
+      background: var(--brand-primary, #FF6B35);
+      color: #111412;
+      border-color: var(--brand-primary, #FF6B35);
+    }
+
+    &:hover:not(.is-active) {
+      border-color: color-mix(in srgb, var(--brand-primary, #FF6B35) 40%, transparent);
+      color: var(--color-text-primary);
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  &__skeleton {
+    aspect-ratio: 5 / 6;
+    border-radius: 16px;
+    background: linear-gradient(90deg, var(--color-bg-card) 0%, rgba(255,255,255,0.04) 50%, var(--color-bg-card) 100%);
+    background-size: 200% 100%;
+    animation: pshim 1.4s ease-in-out infinite;
+  }
+
+  @keyframes pshim {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  &__faq-wrap {
+    margin: 24px 0;
+  }
+
+  &__cta-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: linear-gradient(120deg, rgba(255,209,102,0.10) 0%, rgba(255,107,53,0.12) 100%);
+    border: 1px solid rgba(255,209,102,0.22);
+
+    h4 { font-size: 14px; font-weight: 800; margin: 0 0 2px; }
+    p  { font-size: 12px; color: var(--color-text-secondary); margin: 0; }
+
+    &-btn {
+      flex: 0 0 auto;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 999px;
+      background: var(--brand-primary, #FF6B35);
+      color: #111412;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+
+      &:hover { opacity: 0.92; }
+    }
+  }
+}
+
+// Sheet content.
+.promo-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 8px;
+
+  &__hero {
+    position: relative;
+    border-radius: 16px;
+    padding: 22px 18px;
+    color: #fff;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 4px;
+    overflow: hidden;
+  }
+
+  &__cat {
+    align-self: flex-start;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(4px);
+  }
+
+  &__title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  &__preview {
+    position: absolute;
+    top: 10px; right: 10px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--gold-xp, #FFD166);
+    color: #111412;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  &__countdown {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: 12px;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+
+    b {
+      color: var(--color-error, #ef4444);
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+      font-weight: 800;
+    }
+  }
+
+  &__section {
+    h5 {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-text-secondary);
+      margin: 0 0 6px;
+    }
+    p {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--color-text-primary);
+      margin: 0;
+    }
+  }
+
+  &__err {
+    padding: 10px 14px;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 10px;
+    color: var(--color-error, #ef4444);
+    font-size: 12px;
+  }
+
+  &__cta {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 999px;
+    background: var(--brand-primary, #FF6B35);
+    color: #111412;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 6px;
+
+    &:disabled {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--color-text-secondary);
+      cursor: not-allowed;
+    }
+
+    &:hover:not(:disabled) { opacity: 0.92; }
+  }
+}
+
+@media (max-width: 340px) {
+  .promo-page__grid { grid-template-columns: 1fr; }
+}
+
+/* -----------------------------------------------------------------------
+   Promotions-personalized PRD §9.5 — 3-tier section grouping.
+     Claim now        → orange accent (immediate action)
+     Play to unlock   → blue accent  (needs gameplay)
+     VIP & Ongoing    → muted purple (long-run/already-claimed)
+
+   Each section is a titled band with a count chip on the right so tall
+   tenants feel organized rather than flat-listed.
+   ----------------------------------------------------------------------- */
+
+.promo-page__sections {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 12px;
+}
+
+.promo-page__section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &--claim-now   { --promo-section-accent: #FF6B35; }
+  &--play-unlock { --promo-section-accent: #38bdf8; }
+  &--vip-ongoing { --promo-section-accent: #a78bfa; }
+}
+
+.promo-page__section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 2px;
+  border-left: 3px solid var(--promo-section-accent, #FF6B35);
+  padding-left: 10px;
+}
+
+.promo-page__section-title {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 0;
+  color: var(--color-text-primary, #fff);
+  letter-spacing: -0.01em;
+}
+
+.promo-page__section-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-text-secondary, #9ca3af);
+  font-variant-numeric: tabular-nums;
 }

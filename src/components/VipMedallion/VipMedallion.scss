@@ -1,0 +1,110 @@
+.vip-med {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 24px 16px 20px;
+  position: relative;
+
+  &__ring-wrap {
+    position: relative;
+    width: 140px;
+    height: 140px;
+  }
+
+  &__ring {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 12px rgba(247, 181, 0, 0.35));
+    transition: stroke-dashoffset 600ms var(--ease-out-quart);
+  }
+
+  &__badge {
+    position: absolute;
+    inset: 18px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #111412;
+    box-shadow:
+      inset 0 4px 12px rgba(255, 255, 255, 0.45),
+      inset 0 -8px 14px rgba(0, 0, 0, 0.25),
+      0 6px 18px rgba(0, 0, 0, 0.35);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+    }
+  }
+
+  &__level-num {
+    font-family: var(--font-display, 'Alumni Sans', sans-serif);
+    font-size: 44px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__level-lbl {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    opacity: 0.6;
+    margin-top: -2px;
+  }
+
+  &__meta {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__tier {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #fff;
+    text-transform: uppercase;
+  }
+
+  &__points {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__next {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    margin-top: 4px;
+  }
+
+  &__next-pct {
+    font-weight: 800;
+    color: var(--gold-jackpot, #F7B500);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__next-to {
+    color: var(--color-text-secondary);
+  }
+
+  // Tier accents — glow color tracks medal palette.
+  &--silver .vip-med__ring { filter: drop-shadow(0 0 12px rgba(192, 192, 192, 0.35)); }
+  &--bronze .vip-med__ring { filter: drop-shadow(0 0 12px rgba(205, 127, 50, 0.35)); }
+  &--diamond .vip-med__ring { filter: drop-shadow(0 0 14px rgba(185, 242, 255, 0.5)); }
+}

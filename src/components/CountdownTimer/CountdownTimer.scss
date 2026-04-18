@@ -1,0 +1,25 @@
+.countdown {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+
+  &__label {
+    font-size: 11px;
+    color: var(--text-tertiary, var(--color-text-secondary));
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  &__value {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary, var(--color-text-primary));
+    font-feature-settings: 'tnum';
+  }
+
+  &--ended &__value {
+    color: var(--text-tertiary, var(--color-text-secondary));
+    font-weight: 500;
+  }
+}
