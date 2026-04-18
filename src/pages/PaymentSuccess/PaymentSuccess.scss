@@ -156,12 +156,15 @@
     border-radius: 50%;
     pointer-events: none;
   }
+  /* V11 Dark Theme Unification P1 (2026-04-19) — radial glow dialled
+     back from 0.35/0.2 to 0.18/0.10 so the reward card no longer
+     reads as two near-white blobs on the dark app shell. */
   &::before {
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.35), transparent 70%);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.18), transparent 70%);
     top: -40px; right: -20px;
   }
   &::after {
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent 70%);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.10), transparent 70%);
     bottom: -60px; left: -30px;
   }
 
@@ -199,7 +202,10 @@
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.85);
+    /* V11 P1 dark unification — was 0.85 near-white disc, now a softer
+       translucent circle that still holds the emoji without painting
+       a bright spot on the gold card. */
+    background: rgba(255, 255, 255, 0.28);
     display: flex;
     align-items: center;
     justify-content: center;
