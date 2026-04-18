@@ -394,6 +394,56 @@ export default function DailyRewards() {
             {t('daily.justWon', { prize: lastReward })}
           </div>
         )}
+
+        {/* V11 P2 Step 2 — today's spin record.
+            Per the execution plan §Step 2, the wheel main-link must
+            satisfy "记录可见" (the user can see the record of their
+            play). Today's result is already returned embedded in
+            /activity/wap/wheel/status as last_*; we surface it in a
+            persistent card so the Toast is no longer the only time the
+            user sees what they won. The card hides itself while the
+            user can still spin (there's no "today's result" yet). */}
+        {!canSpin && wheel.data?.lastSpunAt != null && (
+          <div className="daily-rewards__last-spin" data-testid="daily-rewards-last-spin">
+            <div className="daily-rewards__last-spin-label">Today&rsquo;s spin</div>
+            <div className="daily-rewards__last-spin-prize">
+              {(() => {
+                const t = wheel.data!.lastPrizeType ?? 0;
+                const a = wheel.data!.lastPrizeAmount ?? 0;
+                if (t === 1 || t === 2) return `₱${CENTS_TO_PHP(a)}`;
+                if (t === 3) return `${a} free spin${a === 1 ? '' : 's'}`;
+                if (t === 4) return 'Spin again — used';
+                return 'No reward this round';
+              })()}
+            </div>
+            <div className="daily-rewards__last-spin-time">
+              {(() => {
+                const ts = wheel.data!.lastSpunAt!;
+                try {
+                  return `Spun at ${new Date(ts).toLocaleString('en-PH', {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                  })}`;
+                } catch {
+                  return 'Spun earlier today';
+                }
+              })()}
+              {wheel.data?.nextSpinAt ? (() => {
+                try {
+                  const next = new Date(wheel.data.nextSpinAt);
+                  return ` · Next spin ${next.toLocaleString('en-PH', {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                  })}`;
+                } catch {
+                  return '';
+                }
+              })() : ''}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Retention-polish PRD §10.5 — tomorrow preview. "Most important
