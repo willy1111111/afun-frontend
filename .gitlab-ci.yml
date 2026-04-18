@@ -1,0 +1,40 @@
+stages:
+  - check
+  - deploy
+
+# ─── Feature branches: build check only ─────────────────────────────
+check:
+  stage: check
+  script:
+    - |
+      sudo bash -c "
+        set -e
+        cd /tmp/casino-frontend-v2-src
+        rm -f .git/index.lock
+        git fetch origin $CI_COMMIT_BRANCH
+        git reset --hard origin/$CI_COMMIT_BRANCH
+        npm install --no-audit --no-fund --legacy-peer-deps
+        node_modules/.bin/vite build
+        echo 'Build check passed!'
+      "
+  tags:
+    - frontend
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^feat\//
+
+# ─── Main branch: build + deploy ────────────────────────────────────
+#
+# 主线部署：构建 Vite dist → 同步到沙箱 (/opt/bw-sandbox/www/afun-frontend/)
+# + 生产 (/var/www/afun-frontend/) 两处，然后 nginx reload。
+#
+# sandbox-afun.bo-pro.cc 和 wj01 等 afun 绿色租户都吃这份代码。
+# （橙色租户 wj02/demo02/test01 目前 ⚠️ 也吃这份绿色代码；切橙色见
+#  casino-frontend-v3 仓 + nginx root 调整工作）
+deploy:
+  stage: deploy
+  script:
+    - sudo bash /tmp/deploy-afun-frontend.sh
+  tags:
+    - frontend
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
