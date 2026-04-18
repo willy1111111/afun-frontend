@@ -6,7 +6,12 @@ const STATUS_LABEL: Record<PromoStatus, string> = {
   in_progress: 'In progress',
   claimable:   'Claimable',
   claimed:     'Claimed',
-  locked:      'Not eligible',
+  // 2026-04-19 — the original P0-4 spec called this "Not eligible" but
+  // users read the lock case as "the activity isn't turned on", not
+  // "you personally don't qualify". `Locked` is both shorter and a
+  // truer description of what we surface (tenant hasn't enabled this
+  // activity yet / user needs to sign in / etc.).
+  locked:      'Locked',
 };
 
 /**
