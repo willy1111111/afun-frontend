@@ -14,6 +14,12 @@ import FaqCollapsible from '../../components/FaqCollapsible';
 import Confetti from '../../components/Confetti';
 import RecommendedGames from '../../components/RecommendedGames';
 import { track } from '../../utils/track';
+import {
+  activityKeyFromCode,
+  ACTIVITY_ROUTE,
+  isActivityKey,
+  type ActivityKey,
+} from './adapters/registry';
 import './Promo.scss';
 
 /**
@@ -89,6 +95,12 @@ interface UiPromo {
   rules: string;
   claimSlug: string;
   isPreview: boolean;
+  /**
+   * V11 P1 — canonical activityKey. When set, clicking the card navigates
+   * to the unified skeleton page (`/promo/:activityKey`) or the activity's
+   * standalone page (e.g. `/vip`). Absent ⇒ legacy BottomSheet flow.
+   */
+  activityKey?: ActivityKey;
 }
 
 // ----- Static config ------------------------------------------------------
@@ -186,6 +198,17 @@ function toUi(p: PromoDto): UiPromo {
   const typeFromStr = inferType(p.type || p.category);
   const t: PromoType | 'other' = typeFromCode ?? typeFromStr ?? 'other';
 
+  // V11 P1 — map to canonical activityKey when we can. The BE's free-form
+  // `type` string sometimes already matches (e.g. "first-deposit"); the
+  // legacy numeric `activity_type` code (1=welcome/deposit …) is routed
+  // via registry.ts. Unknowns stay undefined and fall into the old sheet.
+  const rawKeyCandidates = [p.type, p.category]
+    .filter((x): x is string => typeof x === 'string')
+    .map(s => s.trim().toLowerCase().replace(/_/g, '-'));
+  const keyFromStr = rawKeyCandidates.find(s => isActivityKey(s)) as ActivityKey | undefined;
+  const keyFromCode = activityKeyFromCode(p.activityType ?? p.activity_type);
+  const activityKey: ActivityKey | undefined = keyFromStr ?? keyFromCode ?? undefined;
+
   // BE may send `expired_time` (ms int), `expiredTime`, or legacy `endAt`
   // (string). Normalise to a ms number or undefined.
   const rawExp =
@@ -221,6 +244,7 @@ function toUi(p: PromoDto): UiPromo {
     rules,
     claimSlug: p.claimSlug || t,
     isPreview: false,
+    activityKey,
   };
 }
 
@@ -228,54 +252,88 @@ function buildFallbackCards(welcomeBonus: string): UiPromo[] {
   // Curated preview cards synthesised from brand.welcomeBonus. These satisfy
   // §"fallback when /activity/wap/list returns empty" and are flagged so the
   // claim button only routes to the Deposit page (no fake POSTs).
+  //
+  // V11 P1 — each fallback card now carries the canonical activityKey so
+  // clicking it routes to the unified skeleton page. The legacy
+  // BottomSheet is only a fallback for cards without a resolvable key.
   return [
     {
       id: 'fb-welcome',
       title: `${welcomeBonus} Welcome Bonus`,
-      description: '100% match on your first deposit. Wager 20x to unlock. Available to new players only.',
-      category: 'Deposit',
+      description: 'Get up to ₱500 on your first top-up — bonus lands automatically.',
+      category: 'First Deposit',
       type: 'deposit',
       gradient: GRADIENTS.deposit,
       badge: 'preview',
       rules: `Deposit any amount up to the cap and receive a 100% match up to ${welcomeBonus}. Wagering requirement: 20x bonus. Valid for 14 days after claim.`,
       claimSlug: 'deposit',
       isPreview: true,
+      activityKey: 'first-deposit',
     },
     {
       id: 'fb-cashback',
-      title: '5% Daily Cashback',
-      description: 'Get 5% of your net losses back every day, no wagering required.',
+      title: 'Weekly Cashback',
+      description: 'Get up to 10% of your weekly net losses back every Monday.',
       category: 'Cashback',
       type: 'cashback',
       gradient: GRADIENTS.cashback,
       badge: 'preview',
-      rules: 'Net losses from the previous 24 hours are calculated at 00:00 UTC. Minimum refund P20. Paid directly to main wallet — no rollover.',
+      rules: 'Net losses from the previous week are calculated at 00:00 PHT every Monday. Minimum claimable ₱25. Paid directly to main wallet.',
       claimSlug: 'cashback',
       isPreview: true,
+      activityKey: 'cashback',
     },
     {
-      id: 'fb-freespins',
-      title: '50 Free Spins Weekly',
-      description: 'Deposit P500+ and grab 50 free spins on the slot of the week.',
-      category: 'Free Spins',
-      type: 'freespins',
-      gradient: GRADIENTS.freespins,
+      id: 'fb-tournament',
+      title: 'Weekend Slot Race',
+      description: 'Compete on eligible slots from Friday to Sunday — prize pool up to ₱3,000.',
+      category: 'Tournament',
+      type: 'tournament',
+      gradient: GRADIENTS.tournament,
       badge: 'preview',
-      rules: 'Free spins are credited within 15 minutes of deposit. Winnings carry 30x wagering. Expires in 7 days.',
-      claimSlug: 'freespins',
+      rules: 'Entry opens Friday 12:00 PHT, closes Sunday 23:59. Leaderboard ranks by total bet; top 10 win the pool. Eligible: SLOTS category.',
+      claimSlug: 'tournament',
       isPreview: true,
+      activityKey: 'tournament',
+    },
+    {
+      id: 'fb-signin',
+      title: 'Daily Sign-In',
+      description: 'Sign in every day for 7 days — rewards grow each day.',
+      category: 'Sign-In',
+      type: 'other',
+      gradient: GRADIENTS.other,
+      badge: 'preview',
+      rules: 'Days 1–7 pay ₱50 / ₱75 / ₱100 / ₱120 / ₱150 / ₱200 / ₱500. Miss a day and your streak resets.',
+      claimSlug: 'signin',
+      isPreview: true,
+      activityKey: 'sign-in',
+    },
+    {
+      id: 'fb-vip',
+      title: 'VIP Rewards',
+      description: 'Climb VIP tiers and unlock weekly / monthly cash rewards.',
+      category: 'VIP',
+      type: 'vip',
+      gradient: GRADIENTS.vip,
+      badge: 'preview',
+      rules: 'Every bet counts toward VIP progress. Weekly salary, monthly salary, and level-up bonuses scale with your tier.',
+      claimSlug: 'vip',
+      isPreview: true,
+      activityKey: 'vip',
     },
     {
       id: 'fb-invite',
       title: 'Invite & Earn',
-      description: 'Get commission from every friend who deposits — up to 7% tier-1, 3% tier-2.',
+      description: 'Earn every time a friend signs up and deposits — tiered bonuses.',
       category: 'Referral',
       type: 'other',
       gradient: GRADIENTS.other,
       badge: 'preview',
-      rules: 'Share your referral link and earn ongoing commission on your invitees\' real-money wagers across all products.',
+      rules: 'Share your referral link to earn ₱20 per signup, ₱50 per first deposit, plus milestone bonuses at 5 / 10 friends.',
       claimSlug: 'invite',
       isPreview: true,
+      activityKey: 'invite',
     },
   ];
 }
@@ -317,6 +375,40 @@ export default function Promotions() {
 
   const [filter, setFilter] = useState<string>('all');
   const [sheetPromo, setSheetPromo] = useState<UiPromo | null>(null);
+
+  /**
+   * V11 P1 — unified click handler. If the card has a resolved
+   * `activityKey`, route to the canonical surface (skeleton page under
+   * `/promo/:activityKey`, or the activity's standalone page per
+   * `ACTIVITY_ROUTE`). Otherwise fall back to the legacy BottomSheet so
+   * activities we haven't migrated still work.
+   */
+  const openPromo = useCallback(
+    (p: UiPromo, source: { surface: string; section?: string; via?: string }) => {
+      track('promo_click_card', {
+        surface: source.surface,
+        section: source.section,
+        id: p.id,
+        type: p.type,
+        activityKey: p.activityKey,
+        via: source.via,
+      });
+      if (p.activityKey) {
+        const route = ACTIVITY_ROUTE[p.activityKey];
+        if (route === 'skeleton') {
+          nav(`/promo/${p.activityKey}`);
+          return;
+        }
+        if (typeof route === 'string') {
+          nav(route);
+          return;
+        }
+      }
+      // Legacy path: BE card with no activityKey resolution.
+      setSheetPromo(p);
+    },
+    [nav],
+  );
   // PRD §16 — one `promo_sheet_view` per open (not per render). The ref
   // tracks the last sheeted promo id; if it changes we fire.
   const sheetFiredRef = useRef<string | number | null>(null);
@@ -398,12 +490,9 @@ export default function Promotions() {
       subtitle: heroActivity.description,
       ctaLabel: heroActivity.badge === 'claimed' ? 'View' : 'Claim now',
       gradient: heroActivity.gradient,
-      onClick: () => {
-        track('promo_click_card', { surface: 'hero', id: heroActivity.id, type: heroActivity.type });
-        setSheetPromo(heroActivity);
-      },
+      onClick: () => openPromo(heroActivity, { surface: 'hero' }),
     }];
-  }, [heroActivity]);
+  }, [heroActivity, openPromo]);
 
   const filtered = useMemo(() => {
     if (filter === 'all') return promos;
@@ -610,20 +699,8 @@ export default function Promotions() {
                           badge={p.badge}
                           gradient={p.gradient}
                           imgUrl={p.imgUrl}
-                          onClick={() => {
-                            track('promo_click_card', {
-                              surface: 'list', section: sec.key,
-                              id: p.id, type: p.type,
-                            });
-                            setSheetPromo(p);
-                          }}
-                          onClaim={() => {
-                            track('promo_click_card', {
-                              surface: 'list', section: sec.key,
-                              id: p.id, type: p.type, via: 'cta',
-                            });
-                            setSheetPromo(p);
-                          }}
+                          onClick={() => openPromo(p, { surface: 'list', section: sec.key })}
+                          onClaim={() => openPromo(p, { surface: 'list', section: sec.key, via: 'cta' })}
                           ctaLabel={
                             sec.key === 'claim-now'   ? 'Claim now' :
                             sec.key === 'play-unlock' ? 'Play to unlock' :

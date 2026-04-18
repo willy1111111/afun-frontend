@@ -25,6 +25,9 @@ const BetHistory = lazy(() => import('./pages/BetHistory'));
 const VIP = lazy(() => import('./pages/VIP'));
 const Invite = lazy(() => import('./pages/Invite'));
 const Promo = lazy(() => import('./pages/Promo'));
+// V11 P1 Step 1 · generic activity skeleton page, rendered at
+// `/promo/:activityKey`. See docs/v11-p1-execution-plan.md.
+const PromoActivityPage = lazy(() => import('./pages/Promo/ActivityPage'));
 const BonusHistory = lazy(() => import('./pages/BonusHistory'));
 const Settings = lazy(() => import('./pages/Settings'));
 // Phase 4
@@ -76,6 +79,13 @@ export default function App() {
           <Route path="/promo" element={<Promo />} />
           {/* Alias: BottomNav + Home + spec §2 use /promotions canonically. */}
           <Route path="/promotions" element={<Promo />} />
+          {/* V11 P1 Step 1 — unified activity skeleton page. Any adapter
+              registered in `pages/Promo/adapters/registry.ts` renders here;
+              unknown keys show a "not found" error. See
+              docs/v11-p0-4-h5-activity-page-skeleton.md §2. */}
+          <Route path="/promo/:activityKey" element={<PromoActivityPage />} />
+          <Route path="/promo/:activityKey/history" element={<PromoActivityPage />} />
+          <Route path="/promo/:activityKey/rules" element={<PromoActivityPage />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/deposit" element={<Deposit />} />
           <Route path="/withdraw" element={<Withdraw />} />
