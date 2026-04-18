@@ -22,10 +22,20 @@ import './TournamentDetail.scss';
 /**
  * Tournament leaderboard page (`/tournaments/:id`).
  *
- * Composition:
- *   1. Summary card — title + prize pool + countdown + my rank chip.
- *   2. Opt-in CTA when I'm not yet in the leaderboard.
- *   3. Top-50 leaderboard, my row sticky-highlighted in gold if present.
+ * V11 P1 Step 3 backfill — previously rendered summary + opt-in CTA +
+ * leaderboard only. Now adds the three pieces the execution plan calls
+ * out: full prize breakdown (all paying ranks, not just top-3 podium),
+ * ended-state handling (ban opt-in, swap banner, surface a claim CTA),
+ * and a rules panel summarising the qualifying metric & filters.
+ *
+ * Composition (in render order):
+ *   0. Ended banner              ← Step 3 new
+ *   1. Summary card — title + prize pool + countdown + my rank chip
+ *   2. Rules panel               ← Step 3 new
+ *   3. Prize breakdown table     ← Step 3 new
+ *   4. Active-tournament opt-in CTA  (hidden when ended)
+ *   5. Ended-tournament claim CTA    ← Step 3 new (hidden until ended)
+ *   6. Top-50 leaderboard, my row highlighted
  */
 export default function TournamentDetailPage() {
   const navigate = useNavigate();
@@ -52,6 +62,9 @@ export default function TournamentDetailPage() {
 
   const [optingIn, setOptingIn] = useState(false);
   const [optError, setOptError] = useState<string | null>(null);
+  const [claiming, setClaiming] = useState(false);
+  const [claimState, setClaimState] = useState<'idle' | 'pending' | 'processed'>('idle');
+  const [claimMessage, setClaimMessage] = useState<string | null>(null);
 
   const handleOptIn = useCallback(async () => {
     if (!id) return;
@@ -76,6 +89,55 @@ export default function TournamentDetailPage() {
       setOptingIn(false);
     }
   }, [id, isLoggedIn, navigate, t, myRankRaw, detailRaw]);
+
+  /**
+   * Ended-tournament claim flow. BE `receiveReward/{id}` currently returns
+   * `R::ok(None)` from a stub handler (`routes_wap_ext2::g_path_get`).
+   * Once the real handler lands we treat non-null data as success; until
+   * then, a null/empty data payload is surfaced as "Reward is being
+   * processed" so we never fake a successful claim.
+   */
+  const handleClaim = useCallback(async () => {
+    if (!id) return;
+    if (!isLoggedIn) {
+      navigate('/login');
+      return;
+    }
+    setClaiming(true);
+    setClaimMessage(null);
+    try {
+      const r: any = await api.get(`/activity/wap/tournament/receiveReward/${id}`);
+      if (r?.code && r.code !== 0 && r.code !== 200) {
+        setClaimMessage(r.message || 'Claim failed. Please try again later.');
+        return;
+      }
+      if (r?.data == null) {
+        // Stub response — BE handler pending real implementation.
+        setClaimState('processed');
+        setClaimMessage(
+          'Your reward is being processed. We will credit your wallet as soon as payout is finalised.',
+        );
+      } else {
+        setClaimState('processed');
+        const amountCents =
+          typeof r.data?.prize_cents === 'number'
+            ? r.data.prize_cents
+            : typeof r.data?.amount === 'number'
+              ? r.data.amount
+              : null;
+        setClaimMessage(
+          amountCents != null
+            ? `Claimed ${formatPesos(amountCents)} — credited to your main wallet.`
+            : 'Reward claimed.',
+        );
+        myRankRaw.refetch();
+      }
+    } catch (e) {
+      setClaimMessage(e instanceof Error ? e.message : String(e));
+    } finally {
+      setClaiming(false);
+    }
+  }, [id, isLoggedIn, navigate, myRankRaw]);
 
   if (!id || Number.isNaN(id)) {
     return (
@@ -105,7 +167,49 @@ export default function TournamentDetailPage() {
     );
   }
 
-  const showOptInCta = isLoggedIn && myRank && !myRank.optedIn;
+  // ── Derived state ──────────────────────────────────────────────────
+
+  const now = Date.now();
+  const isEnded = detail.endAt > 0 && detail.endAt <= now;
+  const isPending = detail.startAt > now;
+
+  const payoutRatios = Array.isArray(detail.payoutRatios) ? detail.payoutRatios : [];
+  /** Prize amount (cents) for a given 1-indexed rank — falls back to 0. */
+  const prizeForRank = (rank: number): number => {
+    const ratio = payoutRatios[rank - 1];
+    return ratio ? Math.round(detail.prizePoolCents * ratio) : 0;
+  };
+
+  const payingRanks = payoutRatios
+    .map((ratio, i) => ({ rank: i + 1, prizeCents: Math.round(detail.prizePoolCents * ratio) }))
+    .filter((r) => r.prizeCents > 0);
+
+  /**
+   * Show the opt-in CTA only while the tournament is running and the
+   * user has not already opted in. Hide completely once ended.
+   */
+  const showOptInCta = !isEnded && isLoggedIn && myRank && !myRank.optedIn;
+
+  /**
+   * Show the claim CTA only for ended tournaments where the user earned
+   * a prize (prize_cents > 0). Logged-out users see a sign-in nudge.
+   * Users who opted in but didn't place get a neutral "better luck next
+   * time" message instead of a dangling button.
+   */
+  const userOptedIn = !!myRank?.optedIn;
+  const userPrizeCents = myRank?.prizeCents ?? 0;
+  const showClaimCta = isEnded && isLoggedIn && userOptedIn && userPrizeCents > 0;
+  const showNoPrizeNote = isEnded && isLoggedIn && userOptedIn && userPrizeCents === 0;
+
+  // Qualifying-bet metric → human string.
+  const metricLabel = (() => {
+    switch (detail.metric) {
+      case 'total_wager':    return 'Total wager on qualifying games';
+      case 'net_profit':     return 'Net profit on qualifying games';
+      case 'total_win':      return 'Total winnings on qualifying games';
+      default:               return detail.metric || '—';
+    }
+  })();
 
   return (
     <div className="tournaments tournament-detail">
@@ -117,6 +221,17 @@ export default function TournamentDetailPage() {
         ← {t('tournament.backToList')}
       </button>
 
+      {/* 0. Ended banner — top-of-page advisory so the user never wonders
+          why the opt-in button is missing or why the leaderboard is
+          frozen. */}
+      {isEnded && (
+        <div className="tournament-detail__ended-banner" role="status">
+          🏁 This tournament ended {new Date(detail.endAt).toLocaleString('en-PH', {
+            month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+          })}. Final standings below.
+        </div>
+      )}
+
       {/* 1. Summary card */}
       <section className="tournaments__hero">
         <div className="tournaments__hero-top">
@@ -127,8 +242,14 @@ export default function TournamentDetailPage() {
             ) : null}
           </div>
           <div className="tournaments__hero-countdown">
-            <span className="tournaments__hero-countdown-label">{t('tournament.ends')}</span>
-            <CountdownTimer endAt={detail.endAt} />
+            <span className="tournaments__hero-countdown-label">
+              {isEnded ? 'Ended' : isPending ? 'Starts in' : t('tournament.ends')}
+            </span>
+            {isEnded ? (
+              <span className="tournament-detail__ended-chip">Finished</span>
+            ) : (
+              <CountdownTimer endAt={isPending ? detail.startAt : detail.endAt} />
+            )}
           </div>
         </div>
         <div className="tournaments__hero-pool">
@@ -160,7 +281,59 @@ export default function TournamentDetailPage() {
         ) : null}
       </section>
 
-      {/* 2. Opt-in CTA */}
+      {/* 2. Rules panel — surfaces qualifying metric and game filters so
+          the user knows which bets actually count toward ranking. */}
+      <section className="tournaments__section tournament-detail__rules">
+        <h2 className="tournaments__section-title">Rules</h2>
+        <dl className="tournament-detail__rules-grid">
+          <dt>Qualifying metric</dt>
+          <dd>{metricLabel}</dd>
+          {detail.typeFilter ? (
+            <>
+              <dt>Eligible game category</dt>
+              <dd>{String(detail.typeFilter).toUpperCase()}</dd>
+            </>
+          ) : null}
+          {detail.vendorFilter ? (
+            <>
+              <dt>Eligible vendor</dt>
+              <dd>{String(detail.vendorFilter).toUpperCase()}</dd>
+            </>
+          ) : null}
+          <dt>Paying positions</dt>
+          <dd>{payingRanks.length > 0 ? `Top ${payingRanks.length}` : 'Announced at settlement'}</dd>
+        </dl>
+      </section>
+
+      {/* 3. Prize breakdown — one row per paying rank. Derived from
+          payout_ratios × prize_pool_cents so numbers always agree with
+          the leaderboard's own prize column. */}
+      {payingRanks.length > 0 && (
+        <section className="tournaments__section tournament-detail__prizes">
+          <h2 className="tournaments__section-title">Prize breakdown</h2>
+          <div className="tournament-detail__prize-grid">
+            {payingRanks.map(({ rank, prizeCents }) => {
+              const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : null;
+              return (
+                <div
+                  key={rank}
+                  className={`tournament-detail__prize-row${rank <= 3 ? ' tournament-detail__prize-row--top' : ''}`}
+                >
+                  <span className="tournament-detail__prize-rank">
+                    {medal ? <span aria-hidden>{medal}</span> : null}
+                    <span>#{rank}</span>
+                  </span>
+                  <span className="tournament-detail__prize-amount">
+                    {formatPesos(prizeCents)}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* 4. Opt-in CTA — only while still running */}
       {showOptInCta ? (
         <section className="tournament-detail__optin">
           <p className="tournament-detail__optin-copy">{t('tournament.optInCopy')}</p>
@@ -176,10 +349,57 @@ export default function TournamentDetailPage() {
         </section>
       ) : null}
 
-      {/* 3. Leaderboard */}
+      {/* 5. Claim CTA — only for ended tournaments with a winning entry */}
+      {showClaimCta ? (
+        <section className="tournament-detail__optin tournament-detail__claim">
+          <p className="tournament-detail__optin-copy">
+            Congratulations — you placed #{myRank?.rank} and earned{' '}
+            <strong>{formatPesos(userPrizeCents)}</strong>.
+          </p>
+          <button
+            type="button"
+            className="tournaments__cta tournaments__cta--primary"
+            onClick={handleClaim}
+            disabled={claiming || claimState === 'processed'}
+          >
+            {claiming
+              ? 'Claiming…'
+              : claimState === 'processed'
+                ? 'Reward processed'
+                : 'Claim reward'}
+          </button>
+          {claimMessage ? (
+            <div
+              className={
+                claimState === 'processed'
+                  ? 'tournament-detail__claim-ok'
+                  : 'tournament-detail__error'
+              }
+              role="status"
+            >
+              {claimMessage}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
+      {/* No-prize advisory for ended tournaments where the user opted
+          in but didn't place. Keeps the page honest instead of showing
+          a dangling claim button. */}
+      {showNoPrizeNote ? (
+        <section className="tournament-detail__optin tournament-detail__noprize">
+          <p className="tournament-detail__optin-copy">
+            This tournament has ended. You didn't place in the paying ranks this time — better luck next race!
+          </p>
+        </section>
+      ) : null}
+
+      {/* 6. Leaderboard */}
       <section className="tournaments__section">
         <div className="tournament-detail__board-head">
-          <h2 className="tournaments__section-title">{t('tournament.leaderboard')}</h2>
+          <h2 className="tournaments__section-title">
+            {isEnded ? 'Final standings' : t('tournament.leaderboard')}
+          </h2>
           <span className="tournament-detail__entries">
             {t('tournament.entriesCount', { count: detail.entriesCount })}
           </span>
@@ -200,7 +420,7 @@ export default function TournamentDetailPage() {
                 rank={e.rank}
                 account={e.account}
                 scoreCents={e.scoreCents}
-                prizeCents={e.prizeCents}
+                prizeCents={e.prizeCents ?? prizeForRank(e.rank)}
                 isMe={!!myRank?.rank && myRank.rank === e.rank && myRank.optedIn}
                 scoreLabel={t('tournament.score')}
               />
