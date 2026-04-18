@@ -120,14 +120,42 @@ function baseShell(): PromoPageData {
  * BE envelope sometimes returns `data: null` on success (the handler
  * ran but there was nothing to report). This helper returns the inner
  * payload only when it's actually a non-null, non-empty shape.
+ *
+ * Bug-fix 2026-04-19: the earlier `envelope?.data ?? envelope` version
+ * tripped the nullish-coalescing fallback when `data` was explicitly
+ * `null`; the helper then handed the outer envelope back, which looked
+ * non-empty (it has `code` / `message` keys), and the "not configured"
+ * lock branch below never fired. We now detect the envelope shape by
+ * the presence of a `data` key and return whatever `data` is — null
+ * included — so callers see the real "nothing here" signal.
  */
 function extractData<T = any>(resp: unknown): T | null {
-  if (!resp) return null;
-  const envelope = resp as any;
-  const raw = envelope?.data ?? envelope;
-  if (raw == null) return null;
-  if (typeof raw === 'object' && Object.keys(raw as object).length === 0) return null;
-  return raw as T;
+  if (resp == null) return null;
+  if (typeof resp !== 'object') return resp as T;
+  const envelope = resp as Record<string, unknown>;
+  // API envelope pattern: { code, data, message, isSuccess }. When
+  // the `data` key is present, it IS the payload — even if null.
+  if ('data' in envelope) {
+    const d = envelope.data;
+    if (d == null) return null;
+    if (
+      typeof d === 'object' &&
+      !Array.isArray(d) &&
+      Object.keys(d as Record<string, unknown>).length === 0
+    ) {
+      return null;
+    }
+    return d as T;
+  }
+  // Bare object (caller already unwrapped) — treat as payload unless
+  // it's an empty object.
+  if (
+    !Array.isArray(envelope) &&
+    Object.keys(envelope).length === 0
+  ) {
+    return null;
+  }
+  return envelope as T;
 }
 
 async function buildData(): Promise<PromoPageData> {
