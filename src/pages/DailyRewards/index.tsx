@@ -9,6 +9,12 @@ import Confetti from '../../components/Confetti';
 import EmptyState from '../../components/EmptyState';
 import CheckinStrip, { type CheckinDay } from '../../components/CheckinStrip';
 import WheelWidget from '../../components/WheelWidget';
+// V11 P1 Step 5 — reuse the shared activity-skeleton bits for the
+// secondary sections (FAQ + footer links) so the Daily-Rewards page
+// picks up the same font / radius / button tones as /promo/*. The
+// bespoke widgets (CheckinStrip, WheelWidget) stay — they're the whole
+// point of this page and have no equivalent in the skeleton library.
+import { PromoRules, PromoFooterLinks } from '../../components/promo';
 import { track } from '../../utils/track';
 
 import type {
@@ -418,28 +424,55 @@ export default function DailyRewards() {
         </section>
       )}
 
-      {/* Retention-polish PRD §10.6 — bottom CTAs. Daily Rewards is NOT
-          a terminal page; after interacting the user must be pushed
-          back toward a game. `Play now` is the primary outcome; `Back
-          to home` is the quiet escape hatch. */}
-      <section className="daily-rewards__footer" data-testid="daily-rewards-footer">
-        <button
-          type="button"
-          className="daily-rewards__footer-primary"
-          onClick={() => {
+      {/* V11 P1 Step 5 — shared FAQ section, same look-and-feel as
+          `/promo/*`. Copy is DailyRewards-specific (sign-in cadence,
+          wheel rules) but the component itself is the skeleton's
+          PromoRules, so it inherits radius/spacing/divider tokens. */}
+      <section className="daily-rewards__card">
+        <PromoRules
+          title="How it works"
+          rules={[
+            {
+              q: 'How do I earn my daily sign-in reward?',
+              a: 'Open Daily Rewards once per calendar day and tap the Claim button. Each claim advances your streak; miss a day and the streak resets to Day 1.',
+            },
+            {
+              q: 'Why is the wheel sometimes locked?',
+              a: 'You can spin the wheel once per day. Come back after 00:00 PHT for your next free spin, or claim another reward today to unlock an extra spin during active campaigns.',
+            },
+            {
+              q: 'Where do my rewards go?',
+              a: 'Cash rewards are credited to your main wallet instantly. Free-spin rewards unlock inside the corresponding game; check the game lobby to use them.',
+            },
+          ]}
+        />
+      </section>
+
+      {/* V11 P1 Step 5 — shared FooterLinks. Replaces the bespoke
+          "Play now / Back to home" button row so the continuation
+          pattern matches /promo/* exactly. Analytics still fire via
+          the wrapper below. */}
+      <section
+        className="daily-rewards__footer"
+        data-testid="daily-rewards-footer"
+        onClickCapture={(e) => {
+          // Piggy-back on the shared component to retain the
+          // daily_rewards_click_play event that existed before this
+          // refactor. We inspect the click target's label; if it's a
+          // casino-bound link we track it.
+          const el = e.target as HTMLElement | null;
+          const label = (el?.textContent ?? '').trim().toLowerCase();
+          if (label === 'play now') {
             track('daily_rewards_click_play', { current_day: currentDay });
-            navigate('/casino');
-          }}
-        >
-          Play now
-        </button>
-        <button
-          type="button"
-          className="daily-rewards__footer-ghost"
-          onClick={() => navigate('/')}
-        >
-          Back to home
-        </button>
+          }
+        }}
+      >
+        <PromoFooterLinks
+          links={[
+            { label: 'Play now', to: '/casino' },
+            { label: 'Back to home', to: '/' },
+          ]}
+        />
       </section>
 
       <Confetti trigger={confettiTrigger} count={48} />
