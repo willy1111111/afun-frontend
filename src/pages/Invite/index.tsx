@@ -9,45 +9,62 @@ import EmptyState from '../../components/EmptyState';
 import './Invite.scss';
 
 /**
- * Invite (referral) page — rebuilt per Phase 3 brief.
+ * Invite (referral) page.
  *
- * Endpoints (all may 404 on early-stage tenants; we degrade gracefully):
- *   - GET /member/invite/info          → { code, stats, link }
- *   - GET /member/invite/rebateConfig  → commission tier %s
- *   - GET /member/invite/inviteeList   → paged invitees
+ * V11 P2 Step 2 migration — previously pointed at `/member/invite/*`
+ * which never shipped on the Rust BE (all three endpoints 404 on
+ * wj02). Now sources the real data from the activity-side referral
+ * service:
+ *   - GET /activity/wap/invite/info          → InviteInfoResp
+ *   - GET /activity/wap/invite/myLink        → InviteLinkResp
+ *   - GET /activity/wap/invite/list          → paged InviteRecordItem
  *
- * Features:
- *   - Big tap-to-copy invite code + share button (Web Share API fallback)
- *   - Client-side QR (decorative; see components/QRCode/qr.ts for caveats)
- *   - Stats row (invited / active / earned)
- *   - Commission tier explainer (L1 7% / L2 3% / L3 1% default)
- *   - Leaderboard — stubbed as "Coming soon" while BE is missing
- *   - Invitees table with masked names + floating "Share" FAB
+ * BE reference:
+ *   rustbc-activity/src/service/invite.rs
+ *   rustbc-activity/src/dto.rs::{InviteInfoResp,InviteLinkResp,InviteRecordItem}
+ *
+ * Because the Rust handlers always return a shape (with zeros when the
+ * inviter row is missing) we no longer need a "degrade to preview"
+ * branch — the hero shows the real customer-id-derived code/link when
+ * config is present, and a neutral empty state when config has not
+ * been seeded.
  */
 
-interface InviteInfo {
-  code?: string;
-  link?: string;
-  stats?: {
-    invited?: number;
-    active?: number;
-    earned?: number;
-    monthEarned?: number;
-  };
+interface InviteInfoResp {
+  customer_id?: number;
+  recommend_count?: number;
+  valid_recommend_count?: number | null;
+  completed_first_deposit_count?: number;
+  invite_bonus?: number | null;         // cents
+  invite_rebate?: number | null;        // cents
+  invite_register_bonus_sum?: number;   // cents
+  invite_deposit_bonus_sum?: number;    // cents
+  recommend_url?: string | null;
+  entrance_switch?: number | null;
 }
 
-interface RebateConfig {
-  tiers?: Array<{ level: number; rate?: number; pct?: number }>;
+interface InviteLinkResp {
+  invite_code?: string;
+  invite_link?: string;
+  recommend_url?: string | null;
 }
 
-interface InviteeRow {
-  id: string | number;
-  name?: string;
-  phone?: string;
-  level?: number;
-  totalBets?: number;
-  earnings?: number;
-  createdAt?: string;
+interface InviteRecordItem {
+  id?: number;
+  invitee_id?: number | null;
+  invitee_account?: string | null;
+  valid_status?: number | null;
+  valid_time?: number | null;
+  invitee_bonus?: number | null;        // cents
+  first_deposit?: number | null;        // cents
+  first_deposit_time?: number | null;
+  create_time?: number | null;
+}
+
+interface InviteListResp {
+  records?: InviteRecordItem[];
+  list?: InviteRecordItem[];
+  total?: number;
 }
 
 const DEFAULT_TIERS: CommissionTier[] = [
@@ -75,38 +92,62 @@ function buildShareUrl(code: string): string {
   return `https://${host}/register?ref=${encodeURIComponent(code)}`;
 }
 
+// Convert the BE cents → peso display string used by the stats row.
+function pesoAmount(cents: number | null | undefined): number {
+  if (cents == null || !Number.isFinite(Number(cents))) return 0;
+  return Number(cents) / 100;
+}
+
 export default function Invite() {
   const brand = useBrand();
   const cur = brand.currencySymbol;
 
-  const info = useFetch<InviteInfo>('/member/invite/info');
-  const rebate = useFetch<RebateConfig>('/member/invite/rebateConfig');
-  const invitees = useFetch<InviteeRow[] | { list?: InviteeRow[] }>('/member/invite/inviteeList');
+  // V11 P2 Step 2 — hit the real /activity/wap/invite/* endpoints. The
+  // old /member/invite/* trio returned 404 on every tenant.
+  const info = useFetch<InviteInfoResp>('/activity/wap/invite/info');
+  const link = useFetch<InviteLinkResp>('/activity/wap/invite/myLink');
+  const invitees = useFetch<InviteListResp | InviteRecordItem[]>(
+    '/activity/wap/invite/list',
+  );
 
   const [copied, setCopied] = useState(false);
   const [shareHint, setShareHint] = useState<string | null>(null);
 
-  const code = info.data?.code || 'AFUN' + Math.random().toString(36).slice(2, 6).toUpperCase();
-  const shareUrl = info.data?.link || buildShareUrl(code);
+  // Code prefers the BE-issued one; falls back to a stable derived code
+  // (customer_id) so the hero never renders a random "AFUN****" placeholder.
+  const beCode = (link.data?.invite_code || '').trim();
+  const derivedCode = info.data?.customer_id ? String(info.data.customer_id) : '';
+  const code = beCode || derivedCode || 'not-available';
 
-  const stats = info.data?.stats ?? {};
-  const rebateTiers: CommissionTier[] = useMemo(() => {
-    const raw = rebate.data?.tiers;
-    if (!raw || raw.length === 0) return DEFAULT_TIERS;
-    return raw
-      .slice()
-      .sort((a, b) => a.level - b.level)
-      .map(t => ({
-        level: t.level,
-        pct: Number(t.pct ?? t.rate ?? 0),
-        description: t.level === 1 ? 'Direct invitees' : t.level === 2 ? 'Second-tier referrals' : `Tier ${t.level}`,
-      }));
-  }, [rebate.data]);
+  // Link prefers BE, then recommend_url + code, then a client-built URL.
+  const shareUrl =
+    (link.data?.invite_link || '').trim() ||
+    (link.data?.recommend_url || info.data?.recommend_url
+      ? `${(link.data?.recommend_url || info.data?.recommend_url)!.replace(/\?.*$/, '')}?code=${encodeURIComponent(code)}`
+      : '') ||
+    (code !== 'not-available' ? buildShareUrl(code) : '');
 
-  const inviteeList: InviteeRow[] = useMemo(() => {
+  const isLinkReady = Boolean(shareUrl && code !== 'not-available');
+
+  // Stats — BE returns cents; InviteStatsRow wants display strings.
+  const inviterCount = info.data?.recommend_count ?? 0;
+  const validCount = info.data?.valid_recommend_count ?? 0;
+  const earnedCents =
+    (info.data?.invite_register_bonus_sum ?? 0) +
+    (info.data?.invite_deposit_bonus_sum ?? 0);
+  const monthEarnedCents = info.data?.invite_bonus ?? null;
+
+  // Rebate config isn't surfaced by /activity/wap/invite/* in this step
+  // — the BE handlers stay focused on summary + link + list. Keep the
+  // curated DEFAULT_TIERS so the commission-tier explainer still shows
+  // sensible numbers. The Admin Center's invite config page is where
+  // operators will override these once Step 3 ships.
+  const rebateTiers: CommissionTier[] = DEFAULT_TIERS;
+
+  const inviteeList: InviteRecordItem[] = useMemo(() => {
     const d = invitees.data;
     if (Array.isArray(d)) return d;
-    return (d as any)?.list ?? [];
+    return d?.records ?? d?.list ?? [];
   }, [invitees.data]);
 
   const copy = useCallback((text: string, hint?: string) => {
@@ -192,13 +233,30 @@ export default function Invite() {
 
       <InviteStatsRow
         stats={[
-          { key: 'invited', label: 'Invited', value: String(stats.invited ?? inviteeList.length) },
-          { key: 'active', label: 'Active', value: String(stats.active ?? 0) },
+          {
+            key: 'invited',
+            label: 'Invited',
+            value: String(inviterCount || inviteeList.length),
+          },
+          {
+            key: 'active',
+            label: 'Active',
+            value: String(validCount),
+          },
           {
             key: 'earned',
             label: 'Earned',
-            value: `${cur}${Number(stats.earned ?? 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`,
-            trend: stats.monthEarned ? `+${cur}${stats.monthEarned.toLocaleString('en-US')} this month` : undefined,
+            value: `${cur}${pesoAmount(earnedCents).toLocaleString('en-US', {
+              minimumFractionDigits: 0,
+              maximumFractionDigits: 2,
+            })}`,
+            trend:
+              monthEarnedCents != null && monthEarnedCents > 0
+                ? `+${cur}${pesoAmount(monthEarnedCents).toLocaleString('en-US', {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 2,
+                  })} accrued`
+                : undefined,
           },
         ]}
       />
@@ -241,19 +299,30 @@ export default function Invite() {
           <div className="invitee-table" role="table" aria-label="My invitees">
             <div className="invitee-table__head" role="row">
               <span role="columnheader">Player</span>
-              <span role="columnheader">Level</span>
-              <span role="columnheader">Bets</span>
+              <span role="columnheader">Status</span>
+              <span role="columnheader">First deposit</span>
               <span role="columnheader">Earned</span>
             </div>
-            {inviteeList.map(r => (
-              <div key={r.id} className="invitee-table__row" role="row">
-                <span role="cell" className="invitee-table__name">{maskName(r.name, r.phone)}</span>
-                <span role="cell" className="invitee-table__lv">L{r.level ?? 1}</span>
+            {inviteeList.map((r, i) => (
+              <div key={r.id ?? i} className="invitee-table__row" role="row">
+                <span role="cell" className="invitee-table__name">
+                  {maskName(r.invitee_account ?? undefined)}
+                </span>
+                <span role="cell" className="invitee-table__lv">
+                  {r.valid_status === 1 ? 'Valid' : 'Pending'}
+                </span>
                 <span role="cell" className="invitee-table__bets">
-                  {cur}{Number(r.totalBets ?? 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}
+                  {cur}
+                  {pesoAmount(r.first_deposit).toLocaleString('en-US', {
+                    maximumFractionDigits: 0,
+                  })}
                 </span>
                 <span role="cell" className="invitee-table__earn">
-                  +{cur}{Number(r.earnings ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  +{cur}
+                  {pesoAmount(r.invitee_bonus).toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </span>
               </div>
             ))}
