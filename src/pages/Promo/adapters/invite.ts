@@ -1,17 +1,19 @@
 /**
- * V11 P2 Step 1 · `invite` adapter — real BE.
+ * V11 P2 Step 1 · `invite` adapter — real BE with honest empty-state.
  *
- * BE (all auth-gated with `Authorization: Bearer <afun_token>`)
- *   GET /activity/wap/invite/info       → agent level, totals, commissions
- *   GET /activity/wap/invite/myLink     → referral link + short code
- *   GET /activity/wap/invite/reward     → reward tiers + claim state
- *   GET /activity/wap/invite/report/sum → invitee count, first-depositors, commissions
+ * BE (all auth-gated)
+ *   GET /activity/wap/invite/info    → agent level, totals, commissions
+ *   GET /activity/wap/invite/myLink  → referral link + short code
+ *                                      (BE keys: invite_code / invite_link
+ *                                       / recommend_url — often all empty
+ *                                       on tenants that haven't turned
+ *                                       the share-link feature on)
+ *   GET /activity/wap/invite/reward  → reward tiers + claim state
  *
- * Step 1 is the lightweight `/promo/invite` landing. The rich standalone
- * `/invite` page (invitee list, detail drill-downs) stays reachable at
- * its original URL for operators and power users. Step 2 will decide
- * which of member/invite vs activity/invite is the canonical source;
- * for Step 1 we just call the activity side and fall back gracefully.
+ * Step 1 is the lightweight /promo/invite landing. If BE returns an
+ * empty link bundle we now explicitly surface a "not configured" lock
+ * state instead of repainting the curated PH preview over the top —
+ * honest mode per user feedback 2026-04-19.
  */
 
 import type { PromoAdapter, PromoPageData, PromoTier } from '../../../components/promo';
@@ -22,23 +24,22 @@ interface InviteInfoResp {
   inviterTotal?: number;
   firstDepositTotal?: number;
   totalCommissionYuan?: number;
-  rate?: number;
-  nextLevelMinInvitees?: number;
-  nextLevelMinFirstDeposits?: number;
 }
 
 interface InviteMyLinkResp {
-  link?: string;
-  shareCode?: string;
-  shareUrl?: string;
-  qrUrl?: string;
+  // Canonical BE keys observed on wj02 (snake_case).
+  invite_code?: string | null;
+  invite_link?: string | null;
+  recommend_url?: string | null;
+  // camelCase aliases some older BE branches emit.
+  shareUrl?: string | null;
+  link?: string | null;
+  shareCode?: string | null;
 }
 
 interface InviteRewardRow {
   level?: number;
-  /** Minimum first-depositors required. */
   threshold?: number;
-  /** Bonus in cents (or yuan, see `unit` below). */
   amount?: number;
   amountYuan?: number;
   claimed?: boolean;
@@ -49,8 +50,8 @@ interface InviteRewardResp {
   list?: InviteRewardRow[];
 }
 
-function fmtPhp(cents: number | null | undefined, fallback = '₱—'): string {
-  if (cents == null || !Number.isFinite(Number(cents))) return fallback;
+function fmtPhp(cents: number | null | undefined): string {
+  if (cents == null || !Number.isFinite(Number(cents))) return '₱—';
   const php = Number(cents) / 100;
   return Number.isInteger(php)
     ? `₱${php.toLocaleString('en-PH')}`
@@ -65,28 +66,59 @@ function fmtYuan(amount: number | null | undefined): string {
   })}`;
 }
 
-function defaultData(): PromoPageData {
+function nonEmpty(v: string | null | undefined): v is string {
+  return typeof v === 'string' && v.trim().length > 0;
+}
+
+function pickLink(m: InviteMyLinkResp | null | undefined): string | null {
+  if (!m) return null;
+  return (
+    (nonEmpty(m.invite_link) && m.invite_link) ||
+    (nonEmpty(m.recommend_url) && m.recommend_url) ||
+    (nonEmpty(m.shareUrl) && m.shareUrl) ||
+    (nonEmpty(m.link) && m.link) ||
+    (nonEmpty(m.invite_code) && m.invite_code) ||
+    (nonEmpty(m.shareCode) && m.shareCode) ||
+    null
+  );
+}
+
+function hasAnyStats(i: InviteInfoResp | null | undefined): boolean {
+  if (!i) return false;
+  return (
+    Number(i.inviterTotal ?? 0) > 0 ||
+    Number(i.firstDepositTotal ?? 0) > 0 ||
+    Number(i.totalCommissionYuan ?? 0) > 0
+  );
+}
+
+function pickRows<T>(resp: any, keys: string[]): T[] {
+  if (Array.isArray(resp)) return resp as T[];
+  if (!resp) return [];
+  for (const k of keys) if (Array.isArray(resp[k])) return resp[k] as T[];
+  return [];
+}
+
+function previewTiers(): PromoTier[] {
+  return [
+    { condition: 'Invite 1+ friends who deposit',  reward: '₱20 per signup + ₱50 per first deposit' },
+    { condition: 'Invite 5+ friends who deposit',  reward: '+₱300 milestone bonus' },
+    { condition: 'Invite 10+ friends who deposit', reward: '+₱800 milestone bonus', highlighted: true },
+  ];
+}
+
+function baseShell(): PromoPageData {
   return {
     activityKey: 'invite',
     hero: {
       title: 'Invite Friends',
       rewardHeadline: 'Earn for every friend who joins & deposits',
-      periodLabel: 'Always on',
+      periodLabel: undefined,
       badge: 'Referral',
     },
-    progress: {
-      status: 'eligible',
-      progressLabel: 'Sign in to see your personalised invite link and stats',
-    },
-    cta: {
-      label: 'Go to invite hub',
-      action: 'open',
-    },
-    tiers: [
-      { condition: 'Invite 1+ friends who deposit',  reward: '₱20 per signup + ₱50 per first deposit' },
-      { condition: 'Invite 5+ friends who deposit',  reward: '+₱300 milestone bonus' },
-      { condition: 'Invite 10+ friends who deposit', reward: '+₱800 milestone bonus', highlighted: true },
-    ],
+    progress: { status: 'eligible' },
+    cta: { label: 'Open Invite Hub', action: 'open' },
+    tiers: previewTiers(),
     rules: [
       {
         q: 'How do I invite a friend?',
@@ -109,22 +141,17 @@ function defaultData(): PromoPageData {
   };
 }
 
-function pickRows<T>(resp: any, keys: string[]): T[] {
-  if (Array.isArray(resp)) return resp as T[];
-  if (!resp) return [];
-  for (const k of keys) if (Array.isArray(resp[k])) return resp[k] as T[];
-  return [];
-}
-
 async function buildData(): Promise<PromoPageData> {
-  const base = defaultData();
+  const base = baseShell();
   const token =
     typeof window !== 'undefined' ? window.localStorage.getItem('afun_token') : null;
+
+  // ── Un-authenticated ──────────────────────────────────────────────
   if (!token) {
     return {
       ...base,
+      hero: { ...base.hero, periodLabel: 'Always on' },
       progress: {
-        ...base.progress,
         status: 'locked',
         lockReason: 'Sign in to see your personalised invite link and referral stats.',
       },
@@ -136,62 +163,87 @@ async function buildData(): Promise<PromoPageData> {
   }
 
   const [infoR, linkR, rewardR] = await Promise.allSettled([
-    api.get<{ data?: InviteInfoResp } | InviteInfoResp>('/activity/wap/invite/info'),
-    api.get<{ data?: InviteMyLinkResp } | InviteMyLinkResp>('/activity/wap/invite/myLink'),
-    api.get<{ data?: InviteRewardResp } | InviteRewardResp>('/activity/wap/invite/reward'),
+    api.get<any>('/activity/wap/invite/info'),
+    api.get<any>('/activity/wap/invite/myLink'),
+    api.get<any>('/activity/wap/invite/reward'),
   ]);
 
-  // Reward tiers (if BE returns any) override the mock tier list.
-  if (rewardR.status === 'fulfilled') {
-    const raw: any = (rewardR.value as any)?.data ?? rewardR.value;
-    const rows = pickRows<InviteRewardRow>(raw, ['tiers', 'list']);
-    if (rows.length) {
-      const tiers: PromoTier[] = rows.map((r, i) => {
-        const amountLabel = r.amountYuan != null
-          ? fmtYuan(r.amountYuan)
-          : fmtPhp(r.amount);
-        return {
-          condition: r.threshold
-            ? `Invite ${r.threshold} qualifying friend${r.threshold > 1 ? 's' : ''}`
-            : `Tier ${r.level ?? i + 1}`,
-          reward: amountLabel,
-          highlighted: !!r.claimed,
-        };
-      });
-      base.tiers = tiers;
-    }
+  const infoData: InviteInfoResp | null =
+    infoR.status === 'fulfilled' ? ((infoR.value as any)?.data ?? infoR.value ?? null) : null;
+  const linkData: InviteMyLinkResp | null =
+    linkR.status === 'fulfilled' ? ((linkR.value as any)?.data ?? linkR.value ?? null) : null;
+  const rewardData: InviteRewardResp | null =
+    rewardR.status === 'fulfilled' ? ((rewardR.value as any)?.data ?? rewardR.value ?? null) : null;
+
+  const link = pickLink(linkData);
+  const stats = hasAnyStats(infoData);
+  const realRewardRows = pickRows<InviteRewardRow>(rewardData, ['tiers', 'list']);
+
+  // ── Honest "not set up for this tenant" lock state ────────────────
+  // Triggered when the tenant has an account, no personal link has been
+  // issued AND there is no activity history AND the reward catalogue is
+  // empty. We don't want to fake a working invite page when the BE has
+  // nothing to back it up.
+  if (!link && !stats && realRewardRows.length === 0) {
+    return {
+      ...base,
+      hero: { ...base.hero, periodLabel: 'Not configured for this site yet' },
+      progress: {
+        status: 'locked',
+        lockReason:
+          'This site has not enabled personal invite links yet. The tiers below are the default template — live values will appear once operations configures the Invite activity.',
+      },
+      cta: { label: 'Back to promotions', action: 'open' },
+      // Keep the preview tiers but add a disclaimer rule so the user
+      // knows these numbers are not promises.
+      rules: [
+        {
+          q: 'Why can\u2019t I see my invite link?',
+          a: 'The Invite activity is switched off for this site in the activity console. Contact support if you expected it to be live.',
+        },
+        ...base.rules!,
+      ],
+    };
   }
 
-  // Progress label / status — derived from info resp if present.
-  if (infoR.status === 'fulfilled') {
-    const raw: any = (infoR.value as any)?.data ?? infoR.value;
-    if (raw && typeof raw === 'object') {
-      const level = Number(raw.agentLevel ?? 0);
-      const invitees = Number(raw.inviterTotal ?? 0);
-      const firstDeps = Number(raw.firstDepositTotal ?? 0);
-      base.progress = {
-        status: firstDeps > 0 ? 'in_progress' : 'eligible',
-        progressLabel:
-          invitees > 0
-            ? `You have invited ${invitees} friend${invitees > 1 ? 's' : ''}, ${firstDeps} deposited — agent level ${level || 1}.`
-            : 'Share your link to get your first referral.',
+  // ── Real-data path ────────────────────────────────────────────────
+  // Reward tiers (only if BE returned any).
+  if (realRewardRows.length) {
+    base.tiers = realRewardRows.map((r, i) => {
+      const amountLabel = r.amountYuan != null ? fmtYuan(r.amountYuan) : fmtPhp(r.amount);
+      return {
+        condition: r.threshold
+          ? `Invite ${r.threshold} qualifying friend${r.threshold > 1 ? 's' : ''}`
+          : `Tier ${r.level ?? i + 1}`,
+        reward: amountLabel,
+        highlighted: !!r.claimed,
       };
-    }
+    });
   }
 
-  // Surface the personal link in the Hero period label + hint in CTA.
-  if (linkR.status === 'fulfilled') {
-    const raw: any = (linkR.value as any)?.data ?? linkR.value;
-    const link = raw?.shareUrl ?? raw?.link ?? raw?.shareCode;
-    if (link) {
-      base.hero.periodLabel = `Your link: ${String(link).slice(0, 64)}`;
-    }
+  // Progress (status + progress label).
+  if (stats) {
+    const invitees = Number(infoData?.inviterTotal ?? 0);
+    const firstDeps = Number(infoData?.firstDepositTotal ?? 0);
+    const level = Number(infoData?.agentLevel ?? 0);
+    base.progress = {
+      status: firstDeps > 0 ? 'in_progress' : 'eligible',
+      progressLabel: `You have invited ${invitees} friend${invitees === 1 ? '' : 's'}, ${firstDeps} deposited — agent level ${level || 1}.`,
+    };
+  } else {
+    base.progress = {
+      status: 'eligible',
+      progressLabel: link
+        ? 'Share your link below to get your first referral.'
+        : 'Ask support to enable personal invite links to start tracking referrals.',
+    };
   }
 
-  // Default CTA label jumps to the full Invite Hub. Don't try to do the
-  // whole "share modal" flow on the skeleton page — the existing /invite
-  // page already has that.
-  base.cta = { label: 'Open Invite Hub', action: 'open' };
+  // Hero period label: prefer the personal link if we got one.
+  base.hero.periodLabel = link
+    ? `Your link: ${String(link).slice(0, 72)}`
+    : 'Always on';
+
   return base;
 }
 
