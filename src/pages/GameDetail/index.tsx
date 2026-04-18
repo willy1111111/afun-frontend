@@ -237,11 +237,17 @@ export default function GameDetail() {
     // house free of technical noise. See the fallback card's <p> below.
     const FAIL_SENTINEL = 'launch_failed';
     try {
-      const r = await api.post<{ gameUrl?: string; url?: string; redirectUrl?: string }>(
+      const r = await api.post<any>(
         '/game/wap/launch',
         { gameId: gameCode, gameCode, platformNo },
       );
-      const url = r?.data?.gameUrl ?? r?.data?.url ?? r?.data?.redirectUrl;
+      // V10: BE 对该 endpoint 实际返回的是 `{data: "https://..."}`（data 字段
+      // 直接是 URL 字符串，不是 `{gameUrl: "..."}` 对象）。兼容两种形态：
+      //   - data: string  → 直接作为 URL
+      //   - data: { gameUrl | url | redirectUrl }  → 读取对应字段
+      const url =
+        typeof r?.data === 'string' ? r.data :
+        r?.data?.gameUrl ?? r?.data?.url ?? r?.data?.redirectUrl;
       if (!url) {
         setLaunchError(FAIL_SENTINEL);
         // eslint-disable-next-line no-console

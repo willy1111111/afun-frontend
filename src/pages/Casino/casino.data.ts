@@ -182,10 +182,13 @@ export async function launchGameById(
   const token = typeof window !== 'undefined' ? window.localStorage.getItem('afun_token') : null;
   if (!token) { navigate('/login'); return; }
   try {
-    const resp = await api.post<{ gameUrl?: string; url?: string; redirectUrl?: string }>(
+    const resp = await api.post<any>(
       '/game/wap/launch', { gameId: game.id, platformNo: game.vendorCode },
     );
-    const url = resp?.data?.gameUrl ?? resp?.data?.url ?? resp?.data?.redirectUrl;
+    // V10: BE 实际返回 `{data: "https://..."}`（string），兼容 string 和 object 两种形态。
+    const url =
+      typeof resp?.data === 'string' ? resp.data :
+      resp?.data?.gameUrl ?? resp?.data?.url ?? resp?.data?.redirectUrl;
     if (!url) { onError('Game is temporarily unavailable.'); return; }
     const isMobile = /android|iphone|ipad|mobile/i.test(
       typeof navigator !== 'undefined' ? navigator.userAgent : '',
