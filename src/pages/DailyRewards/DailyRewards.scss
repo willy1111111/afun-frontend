@@ -66,6 +66,37 @@
   font-size: 13px;
 }
 
+/* V11 P2 Step 2 — persistent "Today's spin" record card. Sits below
+   the wheel widget once canSpin=false so the user can still see what
+   they won after the Toast has faded. */
+.daily-rewards__last-spin {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 209, 102, 0.08);
+  border: 1px solid rgba(255, 209, 102, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.daily-rewards__last-spin-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-xp, #FFD166);
+}
+.daily-rewards__last-spin-prize {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--brand-primary, #FF6B35);
+  font-variant-numeric: tabular-nums;
+}
+.daily-rewards__last-spin-time {
+  font-size: 12px;
+  color: var(--text-secondary, #9ca3af);
+}
+
 .daily-rewards__skeleton {
   min-height: 220px;
   border-radius: 16px;
