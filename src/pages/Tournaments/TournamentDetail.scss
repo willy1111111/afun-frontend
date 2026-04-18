@@ -94,12 +94,18 @@
   /* V11 P1 Step 3 — Ended state banner, chip, rules, prize breakdown,
      claim + no-prize CTAs. */
 
+  /* V11 Dark Theme Unification (2026-04-19) — the ended banner, rules
+     panel and prize breakdown previously read as white cards inside
+     the otherwise-dark tournament page. They now use the app's dark
+     card token `--color-bg-card:#242626` to match the hero and
+     leaderboard sections. */
+
   &__ended-banner {
     padding: 10px 14px;
     border-radius: var(--radius-md, 10px);
-    background: rgba(99, 102, 241, 0.08);
-    border: 1px solid rgba(99, 102, 241, 0.25);
-    color: var(--text-primary, #1a1a1a);
+    background: rgba(99, 102, 241, 0.12);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    color: var(--text-primary, #ffffff);
     font-size: 13px;
     font-weight: 600;
     margin-bottom: 12px;
@@ -109,8 +115,8 @@
     display: inline-block;
     padding: 4px 10px;
     border-radius: 999px;
-    background: rgba(107, 114, 128, 0.15);
-    color: var(--text-secondary, #6b7280);
+    background: rgba(156, 163, 175, 0.16);
+    color: var(--text-secondary, #9ca3af);
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
@@ -118,8 +124,8 @@
   }
 
   &__rules {
-    background: var(--bg-card, #ffffff);
-    border: 1px solid var(--border-default, #e5e7eb);
+    background: var(--color-bg-card, #242626);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: var(--radius-lg, 12px);
     padding: 14px 16px;
   }
@@ -133,19 +139,19 @@
     font-size: 13px;
 
     dt {
-      color: var(--text-tertiary, #6b7280);
+      color: var(--color-text-secondary, #9ca3af);
       font-weight: 500;
     }
     dd {
       margin: 0;
-      color: var(--text-primary, #1a1a1a);
+      color: var(--color-text-primary, #ffffff);
       font-weight: 600;
     }
   }
 
   &__prizes {
-    background: var(--bg-card, #ffffff);
-    border: 1px solid var(--border-default, #e5e7eb);
+    background: var(--color-bg-card, #242626);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: var(--radius-lg, 12px);
     padding: 14px 16px;
   }
@@ -163,12 +169,14 @@
     align-items: center;
     padding: 9px 12px;
     border-radius: var(--radius-md, 10px);
-    border: 1px solid var(--border-default, #e5e7eb);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--color-text-primary, #ffffff);
     font-size: 13px;
 
     &--top {
       border-color: rgba(255, 209, 102, 0.5);
-      background: rgba(255, 209, 102, 0.06);
+      background: rgba(255, 209, 102, 0.10);
     }
   }
 
@@ -192,8 +200,9 @@
 
   &__claim-ok {
     font-size: 12px;
-    color: #166534;
-    background: rgba(22, 163, 74, 0.08);
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.10);
+    border: 1px solid rgba(74, 222, 128, 0.25);
     border-radius: 8px;
     padding: 8px 10px;
   }
