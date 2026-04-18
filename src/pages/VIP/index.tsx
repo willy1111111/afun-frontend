@@ -12,6 +12,17 @@ import type { VipBenefit } from '../../components/VipBenefitCard';
 import VipLadder from '../../components/VipLadder';
 import type { VipLadderTier } from '../../components/VipLadder';
 import Confetti from '../../components/Confetti';
+// V11 P1 Step 5 — reuse the shared activity-skeleton for the auxiliary
+// sections so VIP lines up visually with /promo/*. The bespoke VIP
+// widgets (VipMedallion, VipBenefitCard, VipLadder) stay — they carry
+// the brand identity that distinguishes VIP from the generic activity
+// skeleton pages.
+import {
+  PromoRecords,
+  PromoRules,
+  PromoFooterLinks,
+  type PromoRecord,
+} from '../../components/promo';
 import './VIP.scss';
 
 /**
@@ -362,6 +373,12 @@ export default function VIP() {
         <VipLadder tiers={ladder} currentLevel={level || 0} />
       </section>
 
+      {/* V11 P1 Step 5 — Claim History through the shared PromoRecords
+          component so the row layout (time · amount · status badge)
+          matches /promo/cashback and other activity pages exactly.
+          The collapsible header is preserved so tall histories don't
+          dominate the page; the toggle itself stays bespoke because
+          PromoRecords is deliberately stateless. */}
       <section className="vip-page__section">
         <button
           type="button"
@@ -374,24 +391,59 @@ export default function VIP() {
           <span className={`vip-page__history-caret${historyOpen ? ' is-open' : ''}`} aria-hidden />
         </button>
         {historyOpen && (
-          <div className="vip-page__history">
-            {historyReq.loading && <div className="vip-page__history-empty">Loading…</div>}
-            {!historyReq.loading && history.length === 0 && (
-              <div className="vip-page__history-empty">No claims yet — your first reward awaits.</div>
-            )}
-            {history.map(h => (
-              <div key={h.id} className="vip-page__history-row">
-                <div>
-                  <div className="vip-page__history-type">{h.type}</div>
-                  <div className="vip-page__history-date">{new Date(h.createdAt).toLocaleString()}</div>
-                </div>
-                <div className="vip-page__history-amt">
-                  +{cur}{Number(h.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </div>
-              </div>
-            ))}
-          </div>
+          historyReq.loading ? (
+            <div className="vip-page__history-empty">Loading…</div>
+          ) : (
+            <PromoRecords
+              title="Recent VIP claims"
+              records={history.map<PromoRecord>(h => ({
+                id: String(h.id),
+                timeLabel: new Date(h.createdAt).toLocaleString('en-PH', {
+                  month: 'short', day: 'numeric', year: 'numeric',
+                  hour: 'numeric', minute: '2-digit',
+                }),
+                amountLabel: `+${cur}${Number(h.amount).toLocaleString('en-US', {
+                  minimumFractionDigits: 2, maximumFractionDigits: 2,
+                })}`,
+                statusLabel: h.type || 'Claimed',
+                statusTone: 'success',
+              }))}
+            />
+          )
         )}
+      </section>
+
+      {/* V11 P1 Step 5 — shared FAQ section, same style as /promo/*. */}
+      <section className="vip-page__section">
+        <PromoRules
+          title="How VIP works"
+          rules={[
+            {
+              q: 'How do I progress through VIP tiers?',
+              a: 'Every wager on eligible games counts toward your VIP XP. Reaching the next tier unlocks higher weekly/monthly bonuses and a one-off level-up reward.',
+            },
+            {
+              q: 'When are weekly and monthly bonuses credited?',
+              a: 'Weekly bonuses are available every Monday at 00:00 PHT. Monthly bonuses are available on the 1st of each month. Each benefit must be claimed manually — unclaimed rewards expire after 7 days.',
+            },
+            {
+              q: 'Why is a benefit locked?',
+              a: 'Benefits unlock when you reach the tier that grants them. If your tier qualifies but the benefit is still locked, you\u2019ve already claimed it for this cycle — check back at the next settlement.',
+            },
+          ]}
+        />
+      </section>
+
+      {/* V11 P1 Step 5 — shared FooterLinks for a consistent exit
+          pattern (mirror of /promo/* footer). */}
+      <section className="vip-page__section">
+        <PromoFooterLinks
+          links={[
+            { label: 'Browse games', to: '/casino' },
+            { label: 'Back to promotions', to: '/promo' },
+            { label: 'Back to home', to: '/' },
+          ]}
+        />
       </section>
 
       <Confetti trigger={confettiTick} />
