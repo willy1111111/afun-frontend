@@ -19,6 +19,11 @@
 import type { PromoAdapter } from '../../../components/promo';
 import { firstDepositAdapter } from './first-deposit';
 import { cashbackAdapter } from './cashback';
+import { inviteAdapter } from './invite';
+import { wheelAdapter } from './wheel';
+import { cumulativeAdapter } from './cumulative';
+import { newMemberAdapter } from './new-member';
+import { appDownloadAdapter } from './app-download';
 
 export const ACTIVITY_KEYS = [
   // ── L1 core ──
@@ -92,17 +97,26 @@ export const ACTIVITY_ROUTE: Record<ActivityKey, 'skeleton' | string | null> = {
   'first-deposit': 'skeleton',
   'cashback':      'skeleton',
 
+  // Independent pages that ship their own UX (carry bespoke widgets the
+  // skeleton can't express: tournament leaderboard, VIP medallion,
+  // check-in streak). Direct-typed `/promo/<key>` URLs still hit these.
   'tournament':    '/tournaments',
   'sign-in':       '/daily-rewards',
   'vip':           '/vip',
-  'wheel':         '/daily-rewards',
-  'invite':        '/invite',
 
-  // L2 / L3 placeholders — skeleton page renders a mock until Step 2+
-  // wires the real adapter. No more "card leads nowhere" dead ends.
+  // V11 P2 Step 1 — L2 activities now render through the skeleton.
+  // Invite's standalone /invite page stays reachable (see inviteAdapter's
+  // "Open Invite Hub" CTA) but is no longer the default landing for
+  // /promo/invite. Wheel's interactive spin still lives on /daily-rewards
+  // (linked from the skeleton via its primary CTA).
+  'invite':        'skeleton',
+  'wheel':         'skeleton',
   'cumulative':    'skeleton',
   'new-member':    'skeleton',
   'app-download':  'skeleton',
+
+  // L3 placeholders — still render the generic skeleton page with the
+  // placeholder adapter "Coming soon" state. Step 2+ wires these.
   'red-packet':    'skeleton',
   'exchange':      'skeleton',
   'voucher':       'skeleton',
@@ -185,6 +199,13 @@ export const ACTIVITY_TEASER: Record<ActivityKey, string> = {
 const ADAPTERS: Partial<Record<ActivityKey, PromoAdapter>> = {
   'first-deposit': firstDepositAdapter,
   'cashback':      cashbackAdapter,
+  // V11 P2 Step 1 — L2 adapters. Each calls real BE with an honest
+  // curated fallback when wj02 hasn't configured that activity yet.
+  'invite':        inviteAdapter,
+  'wheel':         wheelAdapter,
+  'cumulative':    cumulativeAdapter,
+  'new-member':    newMemberAdapter,
+  'app-download':  appDownloadAdapter,
 };
 
 /** Get the adapter for a key, or null if none is registered yet. */
