@@ -1,0 +1,383 @@
+/*
+ * V11 P0-4 · Activity skeleton shared styles.
+ *
+ * All skeleton components use the `.skel-*` prefix so they never collide
+ * with the legacy `.promo-*` styles in `src/pages/Promo/Promo.scss` or
+ * with the legacy PromoGridCard / PromoHero components.
+ *
+ * One stylesheet for all 8 components keeps the critical path small and
+ * avoids per-component SCSS file sprawl.
+ */
+
+:root {
+  --skel-bg:       #ffffff;
+  --skel-fg:       #1a1a1a;
+  --skel-muted:    #6b7280;
+  --skel-border:   #e5e7eb;
+  --skel-accent:   var(--brand-primary, #FF6B35);
+  --skel-accent-fg: #ffffff;
+  --skel-success: #16a34a;
+  --skel-warn:    #f59e0b;
+  --skel-error:   #dc2626;
+  --skel-radius:  14px;
+}
+
+.skel-page {
+  min-height: 100vh;
+  padding: 12px 16px 120px;
+  background: #f7f7f8;
+  color: var(--skel-fg);
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.skel-mock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  border-radius: 999px;
+  margin-left: 8px;
+  letter-spacing: 0.02em;
+}
+
+/* ── Hero ── */
+
+.skel-hero {
+  position: relative;
+  border-radius: var(--skel-radius);
+  padding: 22px 20px;
+  color: #fff;
+  background: linear-gradient(135deg, #FF6B35 0%, #FFD166 100%);
+  overflow: hidden;
+  margin-bottom: 14px;
+
+  &__bg-img {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0.25;
+    pointer-events: none;
+  }
+  &__badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(4px);
+    margin-bottom: 8px;
+  }
+  &__title {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin: 0 0 6px;
+  }
+  &__reward {
+    font-size: 16px;
+    font-weight: 700;
+    opacity: 0.95;
+    margin-bottom: 4px;
+  }
+  &__period {
+    font-size: 12px;
+    opacity: 0.85;
+  }
+}
+
+/* ── Progress ── */
+
+.skel-progress {
+  background: var(--skel-bg);
+  border: 1px solid var(--skel-border);
+  border-radius: var(--skel-radius);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  &__status {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  &__status--eligible     { background: #e0f2fe; color: #0369a1; }
+  &__status--in_progress  { background: #fef3c7; color: #92400e; }
+  &__status--claimable    { background: #dcfce7; color: #166534; }
+  &__status--claimed      { background: #f3f4f6; color: #6b7280; }
+  &__status--locked       { background: #fee2e2; color: #991b1b; }
+
+  &__bar {
+    width: 100%;
+    height: 8px;
+    background: #f3f4f6;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  &__bar-fill {
+    height: 100%;
+    background: var(--skel-accent);
+    transition: width 240ms ease-out;
+  }
+  &__label {
+    font-size: 13px;
+    color: var(--skel-muted);
+  }
+  &__lock-reason {
+    font-size: 12px;
+    color: var(--skel-error);
+    margin-top: 4px;
+  }
+}
+
+/* ── CTA ── */
+
+.skel-cta {
+  margin: 14px 0 18px;
+
+  &__btn {
+    display: block;
+    width: 100%;
+    padding: 14px 16px;
+    border: 0;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    background: var(--skel-accent);
+    color: var(--skel-accent-fg);
+    cursor: pointer;
+    transition: transform 120ms ease, opacity 120ms ease;
+  }
+  &__btn:active { transform: scale(0.98); }
+  &__btn:disabled {
+    background: #d1d5db;
+    color: #6b7280;
+    cursor: not-allowed;
+  }
+  &__countdown {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--skel-muted);
+    text-align: center;
+  }
+  &__message {
+    margin-top: 8px;
+    font-size: 13px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fee2e2;
+    color: #991b1b;
+  }
+  &__message--ok {
+    background: #dcfce7;
+    color: #166534;
+  }
+}
+
+/* ── TierTable ── */
+
+.skel-tier {
+  background: var(--skel-bg);
+  border: 1px solid var(--skel-border);
+  border-radius: var(--skel-radius);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+
+  &__title {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    color: var(--skel-fg);
+  }
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--skel-border);
+    margin-bottom: 6px;
+  }
+  &__row:last-child { margin-bottom: 0; }
+  &__row--hl {
+    border-color: var(--skel-accent);
+    background: color-mix(in srgb, var(--skel-accent) 6%, white);
+  }
+  &__cond { font-size: 13px; color: var(--skel-fg); }
+  &__reward { font-size: 13px; font-weight: 700; color: var(--skel-accent); }
+}
+
+/* ── Rules / FAQ ── */
+
+.skel-rules {
+  background: var(--skel-bg);
+  border: 1px solid var(--skel-border);
+  border-radius: var(--skel-radius);
+  padding: 4px 16px;
+  margin-bottom: 12px;
+
+  &__title {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 12px 0 6px;
+    color: var(--skel-fg);
+  }
+  &__item {
+    border-bottom: 1px solid var(--skel-border);
+    padding: 10px 0;
+  }
+  &__item:last-child { border-bottom: 0; }
+  &__q {
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    color: var(--skel-fg);
+  }
+  &__caret {
+    font-size: 12px;
+    color: var(--skel-muted);
+    transition: transform 180ms;
+  }
+  &__item[open] &__caret { transform: rotate(90deg); }
+  &__a {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--skel-muted);
+  }
+}
+
+/* ── Records ── */
+
+.skel-records {
+  background: var(--skel-bg);
+  border: 1px solid var(--skel-border);
+  border-radius: var(--skel-radius);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+
+  &__title {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 10px;
+  }
+  &__row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--skel-border);
+    align-items: center;
+    font-size: 13px;
+  }
+  &__row:last-child { border-bottom: 0; }
+  &__time   { color: var(--skel-muted); }
+  &__amount { font-weight: 700; }
+  &__status { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  &__status--success { background: #dcfce7; color: #166534; }
+  &__status--pending { background: #fef3c7; color: #92400e; }
+  &__status--failed  { background: #fee2e2; color: #991b1b; }
+  &__empty {
+    text-align: center;
+    padding: 16px 8px;
+    color: var(--skel-muted);
+    font-size: 13px;
+  }
+}
+
+/* ── FooterLinks ── */
+
+.skel-footer {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+
+  &__link {
+    flex: 1 1 120px;
+    text-align: center;
+    padding: 11px 14px;
+    border: 1px solid var(--skel-border);
+    border-radius: 12px;
+    background: var(--skel-bg);
+    color: var(--skel-fg);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  &__link:active { background: #f3f4f6; }
+}
+
+/* ── Skeleton / Error ── */
+
+.skel-loading {
+  padding: 20px 16px;
+  .skel-placeholder {
+    background: linear-gradient(90deg, #eee 25%, #f5f5f5 50%, #eee 75%);
+    background-size: 200% 100%;
+    animation: skel-shimmer 1.1s infinite linear;
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+  .skel-placeholder--hero { height: 140px; border-radius: var(--skel-radius); }
+  .skel-placeholder--bar  { height: 48px; }
+  .skel-placeholder--btn  { height: 52px; margin-top: 14px; }
+  .skel-placeholder--row  { height: 42px; }
+}
+
+@keyframes skel-shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+.skel-error {
+  text-align: center;
+  padding: 36px 20px;
+
+  &__icon { font-size: 40px; margin-bottom: 8px; }
+  &__title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  &__sub   { font-size: 13px; color: var(--skel-muted); margin-bottom: 16px; }
+  &__actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  &__btn {
+    padding: 10px 18px;
+    border: 1px solid var(--skel-border);
+    border-radius: 10px;
+    background: var(--skel-bg);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  &__btn--primary {
+    background: var(--skel-accent);
+    color: var(--skel-accent-fg);
+    border-color: var(--skel-accent);
+  }
+}
