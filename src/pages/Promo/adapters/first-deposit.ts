@@ -26,6 +26,7 @@
 
 import type { PromoAdapter, PromoPageData, PromoTier } from '../../../components/promo';
 import api from '../../../apis/services';
+import { cachedGet } from '../../../apis/cache';
 
 // ── BE response shapes (permissive: accept snake_case or camelCase) ──
 
@@ -192,8 +193,14 @@ async function buildData(): Promise<PromoPageData> {
   // Fetch both in parallel. Each failure is isolated so one bad
   // endpoint doesn't blank the whole page.
   const [listResp, cfgResp] = await Promise.allSettled([
-    api.get<WapListItem[] | { list?: WapListItem[] }>('/activity/wap/list'),
-    api.get<DepositConfigResp>('/activity/wap/deposit/config'),
+    // Shared cache with cashback + Promo grid — single CF round-trip
+    // serves all three consumers during a typical navigation.
+    cachedGet('/activity/wap/list', () =>
+      api.get<WapListItem[] | { list?: WapListItem[] }>('/activity/wap/list'),
+    ),
+    cachedGet('/activity/wap/deposit/config', () =>
+      api.get<DepositConfigResp>('/activity/wap/deposit/config'),
+    ),
   ]);
 
   // Hero from /activity/wap/list first-deposit item (activityType === 1).

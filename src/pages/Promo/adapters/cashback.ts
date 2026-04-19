@@ -17,6 +17,7 @@
 
 import type { PromoAdapter, PromoPageData, PromoRecord, PromoTier } from '../../../components/promo';
 import api from '../../../apis/services';
+import { cachedGet, invalidate } from '../../../apis/cache';
 
 // ── BE shapes ──
 
@@ -206,7 +207,12 @@ async function buildData(): Promise<PromoPageData> {
   const base = defaultMock();
 
   const [listResp, cfgResp, histResp] = await Promise.allSettled([
-    api.get<WapListItem[] | { list?: WapListItem[] }>('/activity/wap/list'),
+    // Shared across adapters — the cache hop saves the ~700ms CF-to-origin
+    // round-trip when Promo grid / first-deposit / cashback all sit on the
+    // same page transition.
+    cachedGet('/activity/wap/list', () =>
+      api.get<WapListItem[] | { list?: WapListItem[] }>('/activity/wap/list'),
+    ),
     api.get<RebateConfigResp>('/activity/wap/rebate/config'),
     api.get<unknown>('/activity/wap/rebate/history'),
   ]);
@@ -267,14 +273,25 @@ export const cashbackAdapter: PromoAdapter = {
       try {
         const resp = await api.post<unknown>('/activity/wap/rebate/claim', {});
         const code = (resp as any)?.code;
-        const message = (resp as any)?.message;
+        const rawMessage = (resp as any)?.message;
+        // Invalidate the rebate-config + list caches so the next page fetch
+        // reads fresh data (user's accrual may have changed).
+        invalidate('/activity/wap/list');
+
         if (typeof code === 'number' && code !== 0 && code !== 200) {
-          return { ok: false, message: message || `Claim failed (code=${code})` };
+          // BE sometimes surfaces Chinese text like "无可领取的返水". The rest
+          // of the H5 is English, so translate the common cases and fall
+          // back to a neutral English sentence for anything CJK-ish.
+          const translated = translateClaimError(rawMessage, code);
+          return { ok: false, message: translated };
         }
-        return { ok: true, message: message || 'Cashback claimed.' };
+        return {
+          ok: true,
+          message: rawMessage && !hasCjk(rawMessage) ? rawMessage : 'Cashback claimed.',
+        };
       } catch (e: unknown) {
         const msg = e instanceof Error ? e.message : 'Claim failed.';
-        return { ok: false, message: msg };
+        return { ok: false, message: hasCjk(msg) ? 'Claim failed. Please try again.' : msg };
       }
     }
     if (action === 'play') return { ok: true, redirectTo: '/casino' };
@@ -282,3 +299,30 @@ export const cashbackAdapter: PromoAdapter = {
     return { ok: false, message: 'Action not wired in this release.' };
   },
 };
+
+function hasCjk(s: unknown): boolean {
+  return typeof s === 'string' && /[\u4e00-\u9fff]/.test(s);
+}
+
+/**
+ * The BE rebate service surfaces a handful of Chinese error strings.
+ * Map the known ones to product-approved English; anything else that
+ * still contains CJK falls back to a neutral English sentence so we
+ * never paint Chinese copy on an English H5.
+ */
+function translateClaimError(raw: unknown, code?: number): string {
+  const s = typeof raw === 'string' ? raw : '';
+  if (!s) return code ? `Claim failed (code=${code}).` : 'Claim failed. Please try again.';
+
+  const knownMap: Array<[RegExp, string]> = [
+    [/无可领取/,            'No cashback available to claim right now.'],
+    [/已领取|重复领取/,     'You have already claimed this cashback window.'],
+    [/未到结算|尚未结算/,   'Cashback settlement has not run yet. Please check back later.'],
+    [/流水|投注不足/,       'Minimum qualifying bet not met this window.'],
+    [/活动未开启|未配置/,   'Cashback is not enabled for this site yet.'],
+    [/已过期|过期/,         'This cashback has expired and is no longer claimable.'],
+  ];
+  for (const [re, en] of knownMap) if (re.test(s)) return en;
+  if (hasCjk(s)) return code ? `Claim failed (code=${code}).` : 'Claim failed. Please try again.';
+  return s;
+}
