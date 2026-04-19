@@ -243,20 +243,31 @@ async function buildData(): Promise<PromoPageData> {
   }
 
   // Progress (status + progress label).
+  //
+  // Label mirrors the `/invite` stats row so the two surfaces agree:
+  //   "Invited"  = recommend_count
+  //   "Active"   = valid_recommend_count  ← not first_deposit_count!
+  //   "Earned"   = invite_bonus (cents)
+  //
+  // The earlier revision used `completed_first_deposit_count` for
+  // "active", which produced 1/2/3 instead of the 2/2/3 the /invite
+  // hub renders. Keep them in sync by reading the same key and by
+  // forcing 2-decimal money (₱50.00, not ₱50) so the merchant copy
+  // doesn't flicker between formats as rewards accumulate.
   if (stats) {
     const invitees = Number(infoData?.recommend_count ?? 0);
     const active = Number(infoData?.valid_recommend_count ?? 0);
     const firstDeps = Number(infoData?.completed_first_deposit_count ?? 0);
     const earnedCents = Number(infoData?.invite_bonus ?? 0);
-    // Pick the most specific non-zero denominator the BE gave us. If
-    // `firstDeps` is present it's the truest "activated" count; else
-    // fall back to `active` (`valid_recommend_count`), else just count
-    // everyone invited.
-    const converted = firstDeps > 0 ? firstDeps : active;
-    const tail = earnedCents > 0 ? ` — earned ${fmtPhp(earnedCents)}` : '';
+    const earnedPhp = earnedCents / 100;
+    const earnedLabel = earnedPhp.toLocaleString('en-PH', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    const tail = earnedCents > 0 ? ` — earned ₱${earnedLabel}` : '';
     base.progress = {
-      status: converted > 0 ? 'in_progress' : 'eligible',
-      progressLabel: `You have invited ${invitees} friend${invitees === 1 ? '' : 's'}, ${converted} active${tail}.`,
+      status: active > 0 || firstDeps > 0 ? 'in_progress' : 'eligible',
+      progressLabel: `You have invited ${invitees} friend${invitees === 1 ? '' : 's'}, ${active} active${tail}.`,
     };
   } else {
     base.progress = {
