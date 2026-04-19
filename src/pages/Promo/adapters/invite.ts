@@ -19,11 +19,31 @@
 import type { PromoAdapter, PromoPageData, PromoTier } from '../../../components/promo';
 import api from '../../../apis/services';
 
+/**
+ * Real-world `GET /activity/wap/invite/info` response shape on wj02.
+ *
+ * The previous version of this adapter read camelCase keys that never
+ * existed on the BE (agentLevel / inviterTotal / firstDepositTotal /
+ * totalCommissionYuan), so `hasAnyStats` always returned false and
+ * every invitee — even one with real referrals — fell through to the
+ * "Share your link below…" fallback. `/invite` (pages/Invite/index.tsx)
+ * was reading the correct snake_case keys, which is why its stats row
+ * rendered the right "Invited N / Active M / Earned ₱X" values while
+ * the `/promo/invite` progress label stayed generic.
+ *
+ * Keys below mirror the shape declared in pages/Invite/index.tsx so
+ * both surfaces stay in sync.
+ */
 interface InviteInfoResp {
-  agentLevel?: number;
-  inviterTotal?: number;
-  firstDepositTotal?: number;
-  totalCommissionYuan?: number;
+  customer_id?: number;
+  recommend_count?: number;
+  valid_recommend_count?: number | null;
+  completed_first_deposit_count?: number;
+  /** Total earned from referrals this period, in cents. */
+  invite_bonus?: number | null;
+  invite_rebate?: number | null;
+  invite_register_bonus_sum?: number;
+  invite_deposit_bonus_sum?: number;
 }
 
 interface InviteMyLinkResp {
@@ -86,9 +106,10 @@ function pickLink(m: InviteMyLinkResp | null | undefined): string | null {
 function hasAnyStats(i: InviteInfoResp | null | undefined): boolean {
   if (!i) return false;
   return (
-    Number(i.inviterTotal ?? 0) > 0 ||
-    Number(i.firstDepositTotal ?? 0) > 0 ||
-    Number(i.totalCommissionYuan ?? 0) > 0
+    Number(i.recommend_count ?? 0) > 0 ||
+    Number(i.valid_recommend_count ?? 0) > 0 ||
+    Number(i.completed_first_deposit_count ?? 0) > 0 ||
+    Number(i.invite_bonus ?? 0) > 0
   );
 }
 
@@ -223,12 +244,19 @@ async function buildData(): Promise<PromoPageData> {
 
   // Progress (status + progress label).
   if (stats) {
-    const invitees = Number(infoData?.inviterTotal ?? 0);
-    const firstDeps = Number(infoData?.firstDepositTotal ?? 0);
-    const level = Number(infoData?.agentLevel ?? 0);
+    const invitees = Number(infoData?.recommend_count ?? 0);
+    const active = Number(infoData?.valid_recommend_count ?? 0);
+    const firstDeps = Number(infoData?.completed_first_deposit_count ?? 0);
+    const earnedCents = Number(infoData?.invite_bonus ?? 0);
+    // Pick the most specific non-zero denominator the BE gave us. If
+    // `firstDeps` is present it's the truest "activated" count; else
+    // fall back to `active` (`valid_recommend_count`), else just count
+    // everyone invited.
+    const converted = firstDeps > 0 ? firstDeps : active;
+    const tail = earnedCents > 0 ? ` — earned ${fmtPhp(earnedCents)}` : '';
     base.progress = {
-      status: firstDeps > 0 ? 'in_progress' : 'eligible',
-      progressLabel: `You have invited ${invitees} friend${invitees === 1 ? '' : 's'}, ${firstDeps} deposited — agent level ${level || 1}.`,
+      status: converted > 0 ? 'in_progress' : 'eligible',
+      progressLabel: `You have invited ${invitees} friend${invitees === 1 ? '' : 's'}, ${converted} active${tail}.`,
     };
   } else {
     base.progress = {
