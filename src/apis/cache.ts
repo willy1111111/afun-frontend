@@ -35,6 +35,17 @@ const store = new Map<string, CacheEntry<unknown>>();
 const pending = new Map<string, Promise<unknown>>();
 
 /**
+ * Temporary debug toggle — when `__afun_cache_trace = true` in the
+ * browser console, cachedGet logs every hit/miss/set so verification
+ * runs can prove dedup behaviour. Off by default; set and clear at
+ * will from DevTools: `window.__afun_cache_trace = true`.
+ */
+function shouldTrace(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (window as unknown as { __afun_cache_trace?: boolean }).__afun_cache_trace === true;
+}
+
+/**
  * Read from cache or delegate to `fetcher()`. `fetcher` is only called
  * when the key is missing or its TTL has elapsed.
  */
@@ -46,18 +57,39 @@ export async function cachedGet<T>(
   const now = Date.now();
   const hit = store.get(key) as CacheEntry<T> | undefined;
   if (hit && hit.expiresAt > now) {
+    if (shouldTrace()) {
+      // eslint-disable-next-line no-console
+      console.log(
+        `[afun-cache] HIT ${key} (${Math.max(0, Math.round((hit.expiresAt - now) / 1000))}s ttl left)`,
+      );
+    }
     return hit.value;
   }
 
   const inflight = pending.get(key) as Promise<T> | undefined;
   if (inflight) {
+    if (shouldTrace()) {
+      // eslint-disable-next-line no-console
+      console.log(`[afun-cache] JOIN inflight ${key}`);
+    }
     return inflight;
+  }
+
+  if (shouldTrace()) {
+    // eslint-disable-next-line no-console
+    console.log(
+      `[afun-cache] MISS ${key} ${hit ? '(expired)' : '(first)'} — fetching…`,
+    );
   }
 
   const p = (async () => {
     try {
       const value = await fetcher();
       store.set(key, { value, expiresAt: Date.now() + ttlMs });
+      if (shouldTrace()) {
+        // eslint-disable-next-line no-console
+        console.log(`[afun-cache] SET ${key} (TTL ${ttlMs / 1000}s)`);
+      }
       return value;
     } finally {
       pending.delete(key);
