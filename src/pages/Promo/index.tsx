@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useBrand } from '../../brand/BrandContext';
-import { useFetch } from '../../hooks/useFetch';
 import api from '../../apis/services';
+import { cachedGet, invalidate } from '../../apis/cache';
 import BottomSheet from '../../components/BottomSheet';
 import EmptyState from '../../components/EmptyState';
 import PromoHero from '../../components/PromoHero';
@@ -368,10 +368,55 @@ export default function Promotions() {
   const nav = useNavigate();
   const brand = useBrand();
   const { t } = useTranslation();
-  const { data, loading, error, refetch } = useFetch<PromoDto[] | { list?: PromoDto[] }>(
-    '/activity/wap/list',
-    { method: 'GET' },
-  );
+
+  // V11 P2 Step 6 (take 2) — previously this page used useFetch which
+  // had its own fetch path and bypassed the shared 60 s TTL cache. The
+  // symptom user hit: entering /promo/first-deposit populated the
+  // cache, going back to /promo still fired a fresh /list call via
+  // useFetch, and then /promo/cashback's adapter call missed as well.
+  // Route the list-page fetch through cachedGet so all three surfaces
+  // (this page + first-deposit adapter + cashback adapter) share a
+  // single in-flight promise and a single TTL entry.
+  const [data, setData] = useState<PromoDto[] | { list?: PromoDto[] } | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+
+  const refetch = useCallback(() => {
+    // Drop the cache entry so we pay for a fresh fetch on the next run.
+    invalidate('/activity/wap/list');
+    setLoading(true);
+    cachedGet('/activity/wap/list', () =>
+      api.get<PromoDto[] | { list?: PromoDto[] }>('/activity/wap/list'),
+    )
+      .then((resp: any) => {
+        setData((resp?.data ?? resp) as PromoDto[] | { list?: PromoDto[] });
+        setError(null);
+      })
+      .catch((e: Error) => setError(e))
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    cachedGet('/activity/wap/list', () =>
+      api.get<PromoDto[] | { list?: PromoDto[] }>('/activity/wap/list'),
+    )
+      .then((resp: any) => {
+        if (cancelled) return;
+        setData((resp?.data ?? resp) as PromoDto[] | { list?: PromoDto[] });
+        setError(null);
+      })
+      .catch((e: Error) => {
+        if (!cancelled) setError(e);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const [filter, setFilter] = useState<string>('all');
   const [sheetPromo, setSheetPromo] = useState<UiPromo | null>(null);
